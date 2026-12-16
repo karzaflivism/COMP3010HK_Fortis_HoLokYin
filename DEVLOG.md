@@ -1,0 +1,2 @@
+- Ran setup.sh: dependencies and llama.cpp (CPU wheel) installed
+- Self-test: 229 passed, 10 failed - all failures in report generation/export tests
