@@ -26,6 +26,9 @@ import tempfile
 _tmp = tempfile.mkdtemp(prefix="fortis-test-")
 
 os.environ["EMBEDDING_BACKEND"] = "hash-stub"
+# Isolate ALL persistent state (incl. models/ and active_model.json) from the
+# host, so results do not depend on whether a model was downloaded before.
+os.environ["FORTIS_DATA_DIR"] = _tmp
 os.environ["DB_PATH"] = os.path.join(_tmp, "engagements.sqlite3")
 os.environ["CHROMA_PERSIST_DIR"] = os.path.join(_tmp, "chroma")
 os.environ["UPLOAD_DIR"] = os.path.join(_tmp, "uploads")
@@ -37,3 +40,16 @@ os.environ["RAG_LEVEL"] = "standard"
 os.environ["RERANK_BACKEND"] = "none"
 
 import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _simulate_model_present(monkeypatch):
+    """Make backend resolution deterministic: behave as if a model is installed.
+
+    Report tests mock the LLM calls but previously relied on a real GGUF on the
+    host to pass the placeholder (stub) gate, so they failed on a fresh clone.
+    Tests that exercise the gate patch report_intent.is_stub_backend -> True
+    explicitly, which still overrides this.
+    """
+    import engine
+    monkeypatch.setattr(engine, "_resolve", lambda: "llama")

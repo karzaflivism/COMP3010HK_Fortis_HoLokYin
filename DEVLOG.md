@@ -1,3 +1,5 @@
 - Ran setup.sh: dependencies and llama.cpp (CPU wheel) installed
 - Self-test: 229 passed, 10 failed - all failures in report generation/export tests
 - Re-ran full test suite: 239 passed, 0 failed. Failures only on first run -> suspect missing runtime state on fresh clone
+- Root cause: report tests depended on a real model on the host (stub gate). Reproduced with empty FORTIS_DATA_DIR (10 failed)
+- Fix: conftest isolates FORTIS_DATA_DIR and simulates an installed model; verified 239 passed with and without host model
