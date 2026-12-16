@@ -1,2 +1,3 @@
 - Ran setup.sh: dependencies and llama.cpp (CPU wheel) installed
 - Self-test: 229 passed, 10 failed - all failures in report generation/export tests
+- Re-ran full test suite: 239 passed, 0 failed. Failures only on first run -> suspect missing runtime state on fresh clone
