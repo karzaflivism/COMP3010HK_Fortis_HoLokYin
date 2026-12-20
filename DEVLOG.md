@@ -7,3 +7,4 @@
 - Model load: Llama 3.1 8B Q3 fully offloaded (n_gpu_layers=999, n_ctx=12288, n_threads=36), ready in 1.3s.
 - cudaErrorNoKernelImageForDevice at embedding load: torch build lacks sm_61 (P40) -> Fortis falls back to CPU for bge-small (fallback works).
 - Every startup re-contacts huggingface.co for bge-small metadata even when cached -> test HF_HUB_OFFLINE=1.
+- TC-01 latency: ~5 s end-to-end (~100 tok/s est.) on P40, Llama 3.1 8B Q3, RAG on.
