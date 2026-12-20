@@ -3,3 +3,4 @@
 - Re-ran full test suite: 239 passed, 0 failed. Failures only on first run -> suspect missing runtime state on fresh clone
 - Root cause: report tests depended on a real model on the host (stub gate). Reproduced with empty FORTIS_DATA_DIR (10 failed)
 - Fix: conftest isolates FORTIS_DATA_DIR and simulates an installed model; verified 239 passed with and without host model
+- Prebuilt CUDA wheel crashed: "Illegal instruction" (wheel uses CPU ISA unsupported by R730 Xeon). 239 tests still passed (all stubbed). Fix: source build with GGML_CUDA=on, CUDA_ARCHITECTURES=61 (P40), GGML_NATIVE=on.
