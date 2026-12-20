@@ -4,3 +4,6 @@
 - Root cause: report tests depended on a real model on the host (stub gate). Reproduced with empty FORTIS_DATA_DIR (10 failed)
 - Fix: conftest isolates FORTIS_DATA_DIR and simulates an installed model; verified 239 passed with and without host model
 - Prebuilt CUDA wheel crashed: "Illegal instruction" (wheel uses CPU ISA unsupported by R730 Xeon). 239 tests still passed (all stubbed). Fix: source build with GGML_CUDA=on, CUDA_ARCHITECTURES=61 (P40), GGML_NATIVE=on.
+- Model load: Llama 3.1 8B Q3 fully offloaded (n_gpu_layers=999, n_ctx=12288, n_threads=36), ready in 1.3s.
+- cudaErrorNoKernelImageForDevice at embedding load: torch build lacks sm_61 (P40) -> Fortis falls back to CPU for bge-small (fallback works).
+- Every startup re-contacts huggingface.co for bge-small metadata even when cached -> test HF_HUB_OFFLINE=1.
