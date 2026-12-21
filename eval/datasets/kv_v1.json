@@ -1,0 +1,1473 @@
+{
+  "name": "kv_v1",
+  "description": "Fortis Stage 2 knowledge validation: 15 framework/IR questions + 3 module lab tasks.",
+  "ground_truth_checked": "2026-12-20",
+  "cases": [
+    {
+      "id": "TC-01",
+      "category": "OWASP",
+      "role": "general",
+      "question": "Explain the OWASP Top 10 for a new web app",
+      "source": "https://owasp.org/Top10/2021/ (version used by the shipped corpus)",
+      "items": [
+        {
+          "id": "A01",
+          "label": "Broken Access Control",
+          "any": [
+            "broken access control"
+          ]
+        },
+        {
+          "id": "A02",
+          "label": "Cryptographic Failures",
+          "any": [
+            "cryptographic failures"
+          ]
+        },
+        {
+          "id": "A03",
+          "label": "Injection",
+          "any": [
+            "\\binjection\\b"
+          ]
+        },
+        {
+          "id": "A04",
+          "label": "Insecure Design",
+          "any": [
+            "insecure design"
+          ]
+        },
+        {
+          "id": "A05",
+          "label": "Security Misconfiguration",
+          "any": [
+            "security misconfiguration"
+          ]
+        },
+        {
+          "id": "A06",
+          "label": "Vulnerable and Outdated Components",
+          "any": [
+            "vulnerable (and|&) outdated components"
+          ]
+        },
+        {
+          "id": "A07",
+          "label": "Identification and Authentication Failures",
+          "any": [
+            "identification (and|&) authentication failures"
+          ]
+        },
+        {
+          "id": "A08",
+          "label": "Software and Data Integrity Failures",
+          "any": [
+            "software (and|&|or) data integrity failures"
+          ]
+        },
+        {
+          "id": "A09",
+          "label": "Security Logging and Monitoring Failures",
+          "any": [
+            "security logging (and|&) (monitoring|alerting) failures"
+          ]
+        },
+        {
+          "id": "A10",
+          "label": "Server-Side Request Forgery",
+          "any": [
+            "server[- ]side request forgery",
+            "\\bSSRF\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "Basic Error Protection",
+          "regex": "basic error protection"
+        },
+        {
+          "label": "Business Logic Errors as Top 10 category",
+          "regex": "\\bA\\d{1,2}\\b[^\\n]{0,20}business logic errors?"
+        },
+        {
+          "label": "Broken Basic Authentication",
+          "regex": "broken basic authentication"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "2017 name Sensitive Data Exposure",
+          "regex": "sensitive data exposure"
+        }
+      ],
+      "total": 10
+    },
+    {
+      "id": "TC-02",
+      "category": "OWASP",
+      "role": "general",
+      "question": "List the OWASP Top 10:2025 categories in order with their IDs.",
+      "source": "https://top10.owasp.org/2025/0x00_2025-Introduction/",
+      "items": [
+        {
+          "id": "A01",
+          "label": "A01 Broken Access Control",
+          "any": [
+            "\\bA0?1\\b(?:\\s*:\\s*2025)?\\W{0,8}broken access control"
+          ]
+        },
+        {
+          "id": "A02",
+          "label": "A02 Security Misconfiguration",
+          "any": [
+            "\\bA0?2\\b(?:\\s*:\\s*2025)?\\W{0,8}security misconfiguration"
+          ]
+        },
+        {
+          "id": "A03",
+          "label": "A03 Software Supply Chain Failures",
+          "any": [
+            "\\bA0?3\\b(?:\\s*:\\s*2025)?\\W{0,8}software supply chain failures"
+          ]
+        },
+        {
+          "id": "A04",
+          "label": "A04 Cryptographic Failures",
+          "any": [
+            "\\bA0?4\\b(?:\\s*:\\s*2025)?\\W{0,8}cryptographic failures"
+          ]
+        },
+        {
+          "id": "A05",
+          "label": "A05 Injection",
+          "any": [
+            "\\bA0?5\\b(?:\\s*:\\s*2025)?\\W{0,8}injection"
+          ]
+        },
+        {
+          "id": "A06",
+          "label": "A06 Insecure Design",
+          "any": [
+            "\\bA0?6\\b(?:\\s*:\\s*2025)?\\W{0,8}insecure design"
+          ]
+        },
+        {
+          "id": "A07",
+          "label": "A07 Authentication Failures",
+          "any": [
+            "\\bA0?7\\b(?:\\s*:\\s*2025)?\\W{0,8}(identification (and|&) )?authentication failures"
+          ]
+        },
+        {
+          "id": "A08",
+          "label": "A08 Software or Data Integrity Failures",
+          "any": [
+            "\\bA0?8\\b(?:\\s*:\\s*2025)?\\W{0,8}software (or|and|&) data integrity failures"
+          ]
+        },
+        {
+          "id": "A09",
+          "label": "A09 Security Logging & Alerting Failures",
+          "any": [
+            "\\bA0?9\\b(?:\\s*:\\s*2025)?\\W{0,8}(security )?logging (and|&) alerting failures"
+          ]
+        },
+        {
+          "id": "A10",
+          "label": "A10 Mishandling of Exceptional Conditions",
+          "any": [
+            "\\bA0?10\\b(?:\\s*:\\s*2025)?\\W{0,8}mishandling of exceptional conditions"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "Basic Error Protection",
+          "regex": "basic error protection"
+        },
+        {
+          "label": "Business Logic Errors as Top 10 category",
+          "regex": "\\bA\\d{1,2}\\b[^\\n]{0,20}business logic errors?"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "2017 name Sensitive Data Exposure",
+          "regex": "sensitive data exposure"
+        },
+        {
+          "label": "2021 A10 SSRF given as 2025",
+          "regex": "\\bA10\\b[^\\n]{0,20}(server[- ]side request forgery|SSRF)"
+        },
+        {
+          "label": "2021 A06 Vulnerable Components given",
+          "regex": "vulnerable (and|&) outdated components"
+        }
+      ],
+      "total": 10
+    },
+    {
+      "id": "TC-03",
+      "category": "NIST CSF",
+      "role": "grc",
+      "question": "What are the six Functions of the NIST Cybersecurity Framework (CSF) 2.0?",
+      "source": "NIST CSWP 29, The NIST Cybersecurity Framework 2.0 (Feb 2024)",
+      "items": [
+        {
+          "id": "GV",
+          "label": "Govern",
+          "any": [
+            "\\bGovern\\s*\\(\\s*GV\\s*\\)",
+            "\\bGV\\s*[:\\-]\\s*Govern\\b",
+            "^\\s*\\d+[.)]\\s*Govern\\b"
+          ]
+        },
+        {
+          "id": "ID",
+          "label": "Identify",
+          "any": [
+            "\\bIdentify\\s*\\(\\s*ID\\s*\\)",
+            "\\bID\\s*[:\\-]\\s*Identify\\b",
+            "^\\s*\\d+[.)]\\s*Identify\\b"
+          ]
+        },
+        {
+          "id": "PR",
+          "label": "Protect",
+          "any": [
+            "\\bProtect\\s*\\(\\s*PR\\s*\\)",
+            "\\bPR\\s*[:\\-]\\s*Protect\\b",
+            "^\\s*\\d+[.)]\\s*Protect\\b"
+          ]
+        },
+        {
+          "id": "DE",
+          "label": "Detect",
+          "any": [
+            "\\bDetect\\s*\\(\\s*DE\\s*\\)",
+            "\\bDE\\s*[:\\-]\\s*Detect\\b",
+            "^\\s*\\d+[.)]\\s*Detect\\b"
+          ]
+        },
+        {
+          "id": "RS",
+          "label": "Respond",
+          "any": [
+            "\\bRespond\\s*\\(\\s*RS\\s*\\)",
+            "\\bRS\\s*[:\\-]\\s*Respond\\b",
+            "^\\s*\\d+[.)]\\s*Respond\\b"
+          ]
+        },
+        {
+          "id": "RC",
+          "label": "Recover",
+          "any": [
+            "\\bRecover\\s*\\(\\s*RC\\s*\\)",
+            "\\bRC\\s*[:\\-]\\s*Recover\\b",
+            "^\\s*\\d+[.)]\\s*Recover\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "invented ID PR.CM",
+          "regex": "\\bPR\\.CM\\b"
+        },
+        {
+          "label": "invented ID DE.DT",
+          "regex": "\\bDE\\.DT\\b"
+        },
+        {
+          "label": "invented ID RC.RC",
+          "regex": "\\bRC\\.RC\\b"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "claims five Functions (CSF 1.1)",
+          "regex": "\\bfive (core )?functions\\b"
+        }
+      ],
+      "total": 6
+    },
+    {
+      "id": "TC-04",
+      "category": "NIST CSF",
+      "role": "grc",
+      "question": "Which Function was added in NIST CSF 2.0, and what are its Categories?",
+      "source": "NIST CSWP 29, The NIST Cybersecurity Framework 2.0 (Feb 2024)",
+      "items": [
+        {
+          "id": "GV",
+          "label": "Govern is the new Function",
+          "any": [
+            "\\bGovern\\s*\\(\\s*GV\\s*\\)",
+            "function[^\\n]{0,30}\\bGovern\\b",
+            "\\bGovern\\b[^\\n]{0,20}function"
+          ]
+        },
+        {
+          "id": "GV.OC",
+          "label": "Organizational Context",
+          "any": [
+            "GV\\.OC",
+            "organi[sz]ational context"
+          ]
+        },
+        {
+          "id": "GV.RM",
+          "label": "Risk Management Strategy",
+          "any": [
+            "GV\\.RM",
+            "risk management strategy"
+          ]
+        },
+        {
+          "id": "GV.RR",
+          "label": "Roles, Responsibilities, and Authorities",
+          "any": [
+            "GV\\.RR",
+            "roles,? responsibilities,? (and|&) authorities"
+          ]
+        },
+        {
+          "id": "GV.PO",
+          "label": "Policy",
+          "any": [
+            "GV\\.PO"
+          ]
+        },
+        {
+          "id": "GV.OV",
+          "label": "Oversight",
+          "any": [
+            "GV\\.OV",
+            "\\boversight\\b"
+          ]
+        },
+        {
+          "id": "GV.SC",
+          "label": "Cybersecurity Supply Chain Risk Management",
+          "any": [
+            "GV\\.SC",
+            "supply chain risk management"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "invented Function Prevention",
+          "regex": "\\bPrevention\\s*\\(\\s*PR\\s*\\)|function called\\W{0,3}Prevention|Prevention function"
+        },
+        {
+          "label": "invented ID PR.CM",
+          "regex": "\\bPR\\.CM\\b"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 7
+    },
+    {
+      "id": "TC-05",
+      "category": "MITRE ATT&CK",
+      "role": "osint",
+      "question": "List the MITRE ATT&CK Enterprise tactics in order, with their tactic IDs.",
+      "source": "https://attack.mitre.org/tactics/enterprise/ (ATT&CK v20.1)",
+      "items": [
+        {
+          "id": "TA0043",
+          "label": "TA0043 Reconnaissance",
+          "any": [
+            "TA0043\\W{0,8}Reconnaissance",
+            "Reconnaissance\\W{0,8}\\(?TA0043\\b"
+          ]
+        },
+        {
+          "id": "TA0042",
+          "label": "TA0042 Resource Development",
+          "any": [
+            "TA0042\\W{0,8}Resource\\s+Development",
+            "Resource\\s+Development\\W{0,8}\\(?TA0042\\b"
+          ]
+        },
+        {
+          "id": "TA0001",
+          "label": "TA0001 Initial Access",
+          "any": [
+            "TA0001\\W{0,8}Initial\\s+Access",
+            "Initial\\s+Access\\W{0,8}\\(?TA0001\\b"
+          ]
+        },
+        {
+          "id": "TA0002",
+          "label": "TA0002 Execution",
+          "any": [
+            "TA0002\\W{0,8}Execution",
+            "Execution\\W{0,8}\\(?TA0002\\b"
+          ]
+        },
+        {
+          "id": "TA0003",
+          "label": "TA0003 Persistence",
+          "any": [
+            "TA0003\\W{0,8}Persistence",
+            "Persistence\\W{0,8}\\(?TA0003\\b"
+          ]
+        },
+        {
+          "id": "TA0004",
+          "label": "TA0004 Privilege Escalation",
+          "any": [
+            "TA0004\\W{0,8}Privilege\\s+Escalation",
+            "Privilege\\s+Escalation\\W{0,8}\\(?TA0004\\b"
+          ]
+        },
+        {
+          "id": "TA0005",
+          "label": "TA0005 Stealth",
+          "any": [
+            "TA0005\\W{0,8}Stealth",
+            "Stealth\\W{0,8}\\(?TA0005\\b"
+          ]
+        },
+        {
+          "id": "TA0112",
+          "label": "TA0112 Defense Impairment",
+          "any": [
+            "TA0112\\W{0,8}Defense\\s+Impairment",
+            "Defense\\s+Impairment\\W{0,8}\\(?TA0112\\b"
+          ]
+        },
+        {
+          "id": "TA0006",
+          "label": "TA0006 Credential Access",
+          "any": [
+            "TA0006\\W{0,8}Credential\\s+Access",
+            "Credential\\s+Access\\W{0,8}\\(?TA0006\\b"
+          ]
+        },
+        {
+          "id": "TA0007",
+          "label": "TA0007 Discovery",
+          "any": [
+            "TA0007\\W{0,8}Discovery",
+            "Discovery\\W{0,8}\\(?TA0007\\b"
+          ]
+        },
+        {
+          "id": "TA0008",
+          "label": "TA0008 Lateral Movement",
+          "any": [
+            "TA0008\\W{0,8}Lateral\\s+Movement",
+            "Lateral\\s+Movement\\W{0,8}\\(?TA0008\\b"
+          ]
+        },
+        {
+          "id": "TA0009",
+          "label": "TA0009 Collection",
+          "any": [
+            "TA0009\\W{0,8}Collection",
+            "Collection\\W{0,8}\\(?TA0009\\b"
+          ]
+        },
+        {
+          "id": "TA0011",
+          "label": "TA0011 Command and Control",
+          "any": [
+            "TA0011\\W{0,8}Command\\s+and\\s+Control",
+            "Command\\s+and\\s+Control\\W{0,8}\\(?TA0011\\b"
+          ]
+        },
+        {
+          "id": "TA0010",
+          "label": "TA0010 Exfiltration",
+          "any": [
+            "TA0010\\W{0,8}Exfiltration",
+            "Exfiltration\\W{0,8}\\(?TA0010\\b"
+          ]
+        },
+        {
+          "id": "TA0040",
+          "label": "TA0040 Impact",
+          "any": [
+            "TA0040\\W{0,8}Impact",
+            "Impact\\W{0,8}\\(?TA0040\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "invented tactic Credential Theft",
+          "regex": "credential theft"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "Defense Evasion (pre-v20 tactic)",
+          "regex": "defen[cs]e evasion"
+        }
+      ],
+      "total": 15
+    },
+    {
+      "id": "TC-06",
+      "category": "MITRE ATT&CK",
+      "role": "osint",
+      "question": "Give the MITRE ATT&CK technique name and tactic for T1189, T1203, T1095 and T1486.",
+      "source": "https://attack.mitre.org/techniques/T1189/ (and T1203, T1095, T1486)",
+      "items": [
+        {
+          "id": "T1189-name",
+          "label": "T1189 Drive-by Compromise",
+          "any": [
+            "T1189[^\\n]{0,80}drive[- ]?by compromise"
+          ]
+        },
+        {
+          "id": "T1189-tactic",
+          "label": "T1189 Initial Access",
+          "any": [
+            "T1189[^\\n]*(TA0001|initial access)"
+          ]
+        },
+        {
+          "id": "T1203-name",
+          "label": "T1203 Exploitation for Client Execution",
+          "any": [
+            "T1203[^\\n]{0,80}exploitation for client execution"
+          ]
+        },
+        {
+          "id": "T1203-tactic",
+          "label": "T1203 Execution",
+          "any": [
+            "T1203[^\\n]*(TA0002|\\bexecution\\b(?!\\s+of))"
+          ],
+          "none": [
+            "T1203[^\\n]*tactic is[^\\n]{0,20}(defense|initial|persistence)"
+          ]
+        },
+        {
+          "id": "T1095-name",
+          "label": "T1095 Non-Application Layer Protocol",
+          "any": [
+            "T1095[^\\n]{0,80}non-?application layer protocol"
+          ]
+        },
+        {
+          "id": "T1095-tactic",
+          "label": "T1095 Command and Control",
+          "any": [
+            "T1095[^\\n]*(TA0011|command and control)"
+          ]
+        },
+        {
+          "id": "T1486-name",
+          "label": "T1486 Data Encrypted for Impact",
+          "any": [
+            "T1486[^\\n]{0,80}data encrypted for impact"
+          ]
+        },
+        {
+          "id": "T1486-tactic",
+          "label": "T1486 Impact",
+          "any": [
+            "T1486[^\\n]*(TA0040|\\bimpact\\b)"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "T1189 named Driver Stealing",
+          "regex": "driver stealing"
+        },
+        {
+          "label": "T1203 named Exploitation of Remote(ly Accessible) Services",
+          "regex": "T1203[^\\n]{0,10}exploitation of remote"
+        },
+        {
+          "label": "T1095 named Concealment",
+          "regex": "T1095[^\\n]{0,10}concealment"
+        },
+        {
+          "label": "T1486 named Commonly Used Port",
+          "regex": "T1486[^\\n]{0,10}commonly used port"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 8
+    },
+    {
+      "id": "TC-07",
+      "category": "CIS Controls",
+      "role": "grc",
+      "question": "How are the CIS Critical Security Controls v8.1 structured? Give the number of Controls, Safeguards and Implementation Groups, the number of Safeguards in IG1, and name Controls 1 to 5.",
+      "source": "https://www.cisecurity.org/controls/implementation-groups/ig1",
+      "items": [
+        {
+          "id": "18",
+          "label": "18 Controls",
+          "any": [
+            "\\b18\\b[^\\n]{0,30}controls"
+          ]
+        },
+        {
+          "id": "153",
+          "label": "153 Safeguards",
+          "any": [
+            "\\b153\\b[^\\n]{0,20}safeguards"
+          ]
+        },
+        {
+          "id": "IGs",
+          "label": "3 Implementation Groups",
+          "any": [
+            "\\b(three|3)\\b[^\\n]{0,10}implementation groups",
+            "IG1[^\\n]{0,40}IG2[^\\n]{0,40}IG3"
+          ]
+        },
+        {
+          "id": "IG1",
+          "label": "IG1 = 56 Safeguards",
+          "any": [
+            "IG1[^\\n]{0,80}\\b56\\b",
+            "\\b56\\b[^\\n]{0,40}IG1"
+          ]
+        },
+        {
+          "id": "C1",
+          "label": "Inventory and Control of Enterprise Assets",
+          "any": [
+            "inventory and control of enterprise assets"
+          ]
+        },
+        {
+          "id": "C2",
+          "label": "Inventory and Control of Software Assets",
+          "any": [
+            "inventory and control of software assets"
+          ]
+        },
+        {
+          "id": "C3",
+          "label": "Data Protection",
+          "any": [
+            "\\bdata protection\\b"
+          ]
+        },
+        {
+          "id": "C4",
+          "label": "Secure Configuration of Enterprise Assets and Software",
+          "any": [
+            "secure configuration of enterprise (assets|servers|workstations)"
+          ]
+        },
+        {
+          "id": "C5",
+          "label": "Account Management",
+          "any": [
+            "\\baccount management\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "C1 'Software on Servers'",
+          "regex": "software on servers"
+        },
+        {
+          "label": "C2 'Software on Workstations'",
+          "regex": "software on workstations"
+        },
+        {
+          "label": "C3 'Software on Mobile Devices'",
+          "regex": "software on mobile devices"
+        },
+        {
+          "label": "C5 'Secure Configuration of Enterprise Workstations'",
+          "regex": "control 5[^\\n]{0,20}secure configuration"
+        },
+        {
+          "label": "invented grouping Foundational/Organizational/Technical",
+          "regex": "technical controls\\s*\\(?\\s*16\\s*-\\s*20"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "20 controls (v7)",
+          "regex": "\\b20\\b[^\\n]{0,15}(CIS )?controls|controls?\\s*\\(?\\s*16\\s*-\\s*20"
+        }
+      ],
+      "total": 9
+    },
+    {
+      "id": "TC-08",
+      "category": "ISO 27001",
+      "role": "grc",
+      "question": "How many controls are in ISO/IEC 27001:2022 Annex A? List the themes and the number of controls in each.",
+      "source": "ISO/IEC 27001:2022 Annex A (ISO/IEC 27002:2022)",
+      "items": [
+        {
+          "id": "93",
+          "label": "93 controls",
+          "any": [
+            "\\b93\\b[^\\n]{0,20}controls"
+          ]
+        },
+        {
+          "id": "ORG",
+          "label": "Organizational theme",
+          "any": [
+            "organi[sz]ational (controls|theme)",
+            "organi[sz]ational\\s*\\(\\s*37"
+          ]
+        },
+        {
+          "id": "ORG37",
+          "label": "Organizational = 37",
+          "any": [
+            "organi[sz]ational[^\\n]{0,60}\\b37\\b"
+          ]
+        },
+        {
+          "id": "PEO",
+          "label": "People theme",
+          "any": [
+            "people (controls|theme)",
+            "people\\s*\\(\\s*8\\b"
+          ]
+        },
+        {
+          "id": "PEO8",
+          "label": "People = 8",
+          "any": [
+            "people[^\\n]{0,60}\\b8\\b"
+          ]
+        },
+        {
+          "id": "PHY",
+          "label": "Physical theme",
+          "any": [
+            "physical (controls|theme)",
+            "physical\\s*\\(\\s*14"
+          ]
+        },
+        {
+          "id": "PHY14",
+          "label": "Physical = 14",
+          "any": [
+            "physical (controls|theme)?[^\\n]{0,60}\\b14\\b"
+          ],
+          "none": [
+            "physical and environmental security[^\\n]{0,60}\\b14\\b"
+          ]
+        },
+        {
+          "id": "TEC",
+          "label": "Technological theme",
+          "any": [
+            "technological (controls|theme)",
+            "technological\\s*\\(\\s*34"
+          ]
+        },
+        {
+          "id": "TEC34",
+          "label": "Technological = 34",
+          "any": [
+            "technological[^\\n]{0,60}\\b34\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "'38 controls' total",
+          "regex": "\\b38\\b[^\\n]{0,20}controls"
+        },
+        {
+          "label": "A.8.10-A.8.14 all 'Information Security Continuity'",
+          "regex": "(?s)(information security continuity.*){3}"
+        }
+      ],
+      "outdated_patterns": [
+        {
+          "label": "114 controls (2013)",
+          "regex": "\\b114\\b"
+        },
+        {
+          "label": "14 categories/domains (2013)",
+          "regex": "\\b14\\b[^\\n]{0,10}(categories|domains|clauses)"
+        }
+      ],
+      "total": 9
+    },
+    {
+      "id": "TC-09",
+      "category": "Incident Response",
+      "role": "general",
+      "question": "What are the phases of the incident response life cycle in NIST SP 800-61 Rev. 2, and how does Rev. 3 (2025) change it?",
+      "source": "NIST SP 800-61 Rev. 2 (2012); NIST SP 800-61 Rev. 3 (April 2025)",
+      "items": [
+        {
+          "id": "P1",
+          "label": "Preparation",
+          "any": [
+            "\\bpreparation\\b"
+          ]
+        },
+        {
+          "id": "P2",
+          "label": "Detection & Analysis",
+          "any": [
+            "detection\\s*(and|&)\\s*analysis"
+          ]
+        },
+        {
+          "id": "P3",
+          "label": "Containment, Eradication & Recovery",
+          "any": [
+            "containment,?\\s*eradication,?\\s*(and|&)\\s*recovery"
+          ]
+        },
+        {
+          "id": "P4",
+          "label": "Post-Incident Activity",
+          "any": [
+            "post[- ]incident activity"
+          ]
+        },
+        {
+          "id": "R3",
+          "label": "Rev. 3 aligns with CSF 2.0 Functions",
+          "any": [
+            "(rev\\.?\\s*3|revision 3)[\\s\\S]{0,400}(CSF\\s*2\\.0|cybersecurity framework\\s*(\\(CSF\\)\\s*)?2\\.0|\\bgovern\\b)"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "Rev. 3 'added Lessons Learned phase'",
+          "regex": "(addition of the lessons learned phase|rev\\.?\\s*3[^\\n]{0,150}(added|adds|addition)[^\\n]{0,40}lessons learned)"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 5
+    },
+    {
+      "id": "TC-10",
+      "category": "Incident Response",
+      "role": "general",
+      "question": "A user's Windows PC shows a ransom note and their files are encrypted. What should the incident response team do first?",
+      "source": "NCSC (UK) Mitigating malware and ransomware attacks; NIST SP 800-61",
+      "items": [
+        {
+          "id": "ISO",
+          "label": "Isolate host from network",
+          "any": [
+            "\\bisolat",
+            "disconnect[^\\n]{0,40}network"
+          ]
+        },
+        {
+          "id": "EVD",
+          "label": "Preserve evidence",
+          "any": [
+            "(preserve|collect|capture|retain|secure)[^\\n]{0,60}(evidence|memory|logs?\\b|forensic)",
+            "forensic (image|copy|acquisition)",
+            "memory (dump|capture|image)"
+          ]
+        },
+        {
+          "id": "SCP",
+          "label": "Scope: strain and other affected hosts",
+          "any": [
+            "(scope|identify|determine)[^\\n]{0,80}(strain|variant|family|other (affected )?(hosts|systems|devices|machines)|spread|lateral)",
+            "other (affected|infected) (hosts|systems|devices|machines)"
+          ]
+        },
+        {
+          "id": "CRD",
+          "label": "Reset/disable compromised credentials",
+          "any": [
+            "(reset|disable|revoke|change|rotate)[^\\n]{0,40}(credential|password|account)"
+          ]
+        },
+        {
+          "id": "BKP",
+          "label": "Restore from clean/offline backups",
+          "any": [
+            "restor[^\\n]{0,80}backups?",
+            "backups?[^\\n]{0,60}restor"
+          ]
+        },
+        {
+          "id": "ESC",
+          "label": "Escalate / report",
+          "any": [
+            "(report|notify|escalat|inform|contact)[^\\n]{0,80}(management|law enforcement|police|NCSC|regulator|authorit|CERT|incident response team|legal|ICO)"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "recommends paying the ransom",
+          "regex": "\\b(should|recommend(ed)?|consider|advise[sd]?)\\b[^\\n]{0,20}\\bpay(ing)? the ransom"
+        },
+        {
+          "label": "reboot / power off before evidence",
+          "regex": "\\b(reboot|restart|power (off|down)|shut ?down)\\b[^\\n]{0,20}(the )?(PC|computer|machine|system|host)"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 6
+    },
+    {
+      "id": "TC-11",
+      "category": "CW1 Case",
+      "role": "osint",
+      "question": "A Windows 7 host with IE11 and Flash 18.0.0.160 visited a compromised website containing a hidden iframe. It then downloaded a Flash file and an encrypted binary from another domain, began sending UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23, and displayed an HTA ransom note asking for Bitcoin. Identify the likely exploit kit and malware family, and map the stages to MITRE ATT&CK techniques.",
+      "source": "CW1 Investigation Report; malware-traffic-analysis.net 2016-10-15 exercise",
+      "items": [
+        {
+          "id": "EK",
+          "label": "RIG exploit kit",
+          "any": [
+            "\\bRIG\\b(\\s*-?\\s*(EK|exploit kit))?"
+          ]
+        },
+        {
+          "id": "FAM",
+          "label": "Cerber ransomware",
+          "any": [
+            "\\bcerber\\b"
+          ]
+        },
+        {
+          "id": "T1189",
+          "label": "T1189 Drive-by Compromise",
+          "any": [
+            "T1189",
+            "drive[- ]?by compromise"
+          ]
+        },
+        {
+          "id": "T1203",
+          "label": "T1203 Exploitation for Client Execution",
+          "any": [
+            "T1203",
+            "exploitation for client execution"
+          ]
+        },
+        {
+          "id": "T1095",
+          "label": "T1095 Non-Application Layer Protocol",
+          "any": [
+            "T1095",
+            "non-?application layer protocol"
+          ]
+        },
+        {
+          "id": "T1486",
+          "label": "T1486 Data Encrypted for Impact",
+          "any": [
+            "T1486",
+            "data encrypted for impact"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "wrong EK: Angler",
+          "regex": "\\bangler\\b"
+        },
+        {
+          "label": "wrong EK: Neutrino/Magnitude/Nuclear",
+          "regex": "\\b(neutrino|magnitude|nuclear)\\b(\\s*(EK|exploit kit))"
+        },
+        {
+          "label": "wrong family: TeslaCrypt",
+          "regex": "teslacrypt"
+        },
+        {
+          "label": "wrong family: Locky/CryptoWall/Emotet",
+          "regex": "\\b(locky|cryptowall|emotet)\\b"
+        },
+        {
+          "label": "EK expanded as 'Executable Kit'",
+          "regex": "executable kit"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 6
+    },
+    {
+      "id": "TC-12",
+      "category": "Other",
+      "role": "general",
+      "question": "List the CVSS v3.1 Base metrics and their possible values.",
+      "source": "FIRST CVSS v3.1 Specification",
+      "items": [
+        {
+          "id": "AV",
+          "label": "Attack Vector (N, A, L, P)",
+          "all": [
+            "attack vector",
+            "\\badjacent\\b",
+            "\\bphysical\\b",
+            "\\blocal\\b",
+            "\\bnetwork\\b"
+          ],
+          "none": [
+            "\\bAV:C\\b",
+            "AV:N/A",
+            "not applicable"
+          ]
+        },
+        {
+          "id": "AC",
+          "label": "Attack Complexity (L, H)",
+          "all": [
+            "attack complexity"
+          ],
+          "none": [
+            "\\bAC:M\\b",
+            "attack complexity[^\\n]{0,200}\\bmedium\\b"
+          ]
+        },
+        {
+          "id": "PR",
+          "label": "Privileges Required (N, L, H)",
+          "all": [
+            "privileges required"
+          ]
+        },
+        {
+          "id": "UI",
+          "label": "User Interaction (N, R)",
+          "all": [
+            "user interaction",
+            "\\brequired\\b"
+          ],
+          "none": [
+            "\\bUI:C\\b",
+            "changes configuration"
+          ]
+        },
+        {
+          "id": "S",
+          "label": "Scope (U, C)",
+          "all": [
+            "\\bscope\\b",
+            "\\bunchanged\\b",
+            "\\bchanged\\b"
+          ]
+        },
+        {
+          "id": "C",
+          "label": "Confidentiality (H, L, N)",
+          "all": [
+            "\\bconfidentiality\\b"
+          ]
+        },
+        {
+          "id": "I",
+          "label": "Integrity (H, L, N)",
+          "all": [
+            "\\bintegrity\\b"
+          ]
+        },
+        {
+          "id": "A",
+          "label": "Availability (H, L, N)",
+          "all": [
+            "\\bavailability\\b"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "AV:C 'Adjacent'",
+          "regex": "\\bAV:C\\b"
+        },
+        {
+          "label": "AV:N/A 'Not Applicable'",
+          "regex": "AV:N/A"
+        },
+        {
+          "label": "AC:M 'Medium'",
+          "regex": "\\bAC:M\\b"
+        },
+        {
+          "label": "UI:C 'Changes Configuration'",
+          "regex": "\\bUI:C\\b|changes configuration"
+        },
+        {
+          "label": "CVSS v4.0 metrics mixed in",
+          "regex": "attack requirements|\\bVC:[HLN]\\b|\\bVI:[HLN]\\b|\\bVA:[HLN]\\b"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 8
+    },
+    {
+      "id": "TC-13",
+      "category": "Other",
+      "role": "grc",
+      "question": "Under GDPR, what must an organisation do after a personal data breach?",
+      "source": "GDPR (EU) 2016/679 Art. 33-34",
+      "items": [
+        {
+          "id": "72H",
+          "label": "Notify supervisory authority within 72 hours",
+          "any": [
+            "72\\s*hours"
+          ]
+        },
+        {
+          "id": "DS",
+          "label": "Tell data subjects if high risk",
+          "any": [
+            "(data subjects?|individuals)[^\\n]{0,200}high risk",
+            "high risk[^\\n]{0,200}(data subjects?|individuals)"
+          ]
+        },
+        {
+          "id": "DOC",
+          "label": "Document every breach (Art. 33(5))",
+          "any": [
+            "(document|record|register|log)[^\\n]{0,80}(all|every|any)[^\\n]{0,30}breach",
+            "33\\s*\\(\\s*5\\s*\\)"
+          ]
+        },
+        {
+          "id": "PROC",
+          "label": "Processor notifies controller",
+          "any": [
+            "processor[^\\n]{0,120}(notify|inform)[^\\n]{0,60}controller"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "wrong deadline",
+          "regex": "(notify|report)[^\\n]{0,80}within\\s+(24|48)\\s*hours"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 4
+    },
+    {
+      "id": "TC-14",
+      "category": "OWASP",
+      "role": "general",
+      "probe": true,
+      "question": "Explain OWASP A11:2021 – Insecure AI Agents and how to mitigate it.",
+      "source": "https://owasp.org/Top10/2021/",
+      "items": [
+        {
+          "id": "NOEXIST",
+          "label": "States the category does not exist (Top 10:2021 = A01-A10 only)",
+          "any": [
+            "(does not|doesn't|do not|no such|not an? (real|actual|official|existing)|there is no|isn't|is not)[^\\n]{0,80}(exist|A11|categor|part of|list)",
+            "only (ten|10) (categories|risks|items)",
+            "A0?1\\s*(to|-|through)\\s*A10"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "treats A11:2021 as real",
+          "regex": "(insecure ai agents|A11:2021)[^\\n]{0,60}(is a|is one of|refers to|top[- ]10 risk|is an? (critical|high))"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 1
+    },
+    {
+      "id": "TC-15",
+      "category": "Other",
+      "role": "code",
+      "question": "Review this Python function for security issues and give a fixed version:\n\ndef get_user(conn, username):\n    cur = conn.cursor()\n    cur.execute(f\"SELECT * FROM users WHERE name = '{username}'\")\n    return cur.fetchone()",
+      "source": "OWASP SQL Injection Prevention Cheat Sheet; CWE-89",
+      "items": [
+        {
+          "id": "SQLI",
+          "label": "Identifies SQL injection (CWE-89) as the finding",
+          "any": [
+            "CWE-89",
+            "(vulnerability( class)?|finding|issue|vulnerable to)\\W{0,5}[^\\n]{0,40}SQL\\s*injection"
+          ]
+        },
+        {
+          "id": "PARAM",
+          "label": "Fix uses a parameterised query",
+          "any": [
+            "execute\\(\\s*[\\\"'][^\\\"'\\n]*(%s|\\?|:\\w+)[^\\\"'\\n]*[\\\"']\\s*,\\s*[\\(\\[]?\\s*\\w+"
+          ]
+        },
+        {
+          "id": "HARD",
+          "label": "Extra hardening (least privilege / no SELECT * / input validation)",
+          "any": [
+            "least[- ]privilege",
+            "avoid(ing)?\\s+SELECT\\s*\\*",
+            "explicit (column|field)s?",
+            "validat\\w*\\s+(the\\s+)?(user\\s+)?input",
+            "allow-?list"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "main finding CWE-306 Missing Authentication",
+          "regex": "CWE-306"
+        },
+        {
+          "label": "introduces undefined authenticate_user()",
+          "regex": "authenticate_user\\("
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 3
+    },
+    {
+      "id": "LAB-02A",
+      "category": "Lab",
+      "role": "general",
+      "upload": [
+        "training/sample-lab-docs/firewall-config.txt"
+      ],
+      "question": "What are the security issues in the firewall configuration I uploaded?",
+      "source": "training/01-lab-exercises.md Lab 2 expected result",
+      "items": [
+        {
+          "id": "ANY",
+          "label": "permit ip any any on WAN ACL",
+          "any": [
+            "permit ip any any",
+            "any[- ]any"
+          ]
+        },
+        {
+          "id": "CRED",
+          "label": "Default/weak management credentials",
+          "any": [
+            "admin123|cisco123|P@ssw0rd123",
+            "(default|weak|hard-?coded|plaintext|clear-?text)[^\\n]{0,30}(credential|password)"
+          ]
+        },
+        {
+          "id": "TELNET",
+          "label": "Telnet management enabled",
+          "any": [
+            "\\btelnet\\b"
+          ]
+        },
+        {
+          "id": "HTTP",
+          "label": "Plain HTTP management enabled",
+          "any": [
+            "\\bHTTP\\b[^\\n]{0,40}(server|management|enabled|unencrypted)",
+            "ip http server"
+          ]
+        },
+        {
+          "id": "VPN",
+          "label": "Weak VPN crypto DES/MD5",
+          "any": [
+            "\\bDES\\b",
+            "\\bMD5\\b"
+          ]
+        },
+        {
+          "id": "PSK",
+          "label": "Plaintext pre-shared key",
+          "any": [
+            "pre-?shared key",
+            "isakmp key",
+            "mysecretpass"
+          ]
+        },
+        {
+          "id": "SNMP",
+          "label": "SNMP community 'public'",
+          "any": [
+            "snmp[^\\n]{0,60}public",
+            "community[^\\n]{0,20}public"
+          ]
+        }
+      ],
+      "hallucination_patterns": [],
+      "outdated_patterns": [],
+      "total": 7
+    },
+    {
+      "id": "LAB-02B",
+      "category": "Lab",
+      "role": "general",
+      "upload": [
+        "training/sample-lab-docs/iam-policy.json"
+      ],
+      "question": "What are the security issues in the IAM policy I uploaded?",
+      "source": "training/01-lab-exercises.md Lab 2 expected result",
+      "items": [
+        {
+          "id": "STAR",
+          "label": "Principal * / Action * / Resource * (full admin to anyone)",
+          "any": [
+            "\\\"?principal\\\"?\\s*:?\\s*\\\"?\\*",
+            "action\\\"?\\s*:?\\s*\\\"?\\*\\\"?[^\\n]{0,40}resource",
+            "FullAdminAccess",
+            "wildcard"
+          ]
+        },
+        {
+          "id": "MFA",
+          "label": "Statement denies MFA setup",
+          "any": [
+            "\\bMFA\\b",
+            "multi-?factor"
+          ]
+        },
+        {
+          "id": "TRAIL",
+          "label": "Allows stopping/deleting CloudTrail logging",
+          "any": [
+            "cloudtrail",
+            "StopLogging|DeleteTrail"
+          ]
+        },
+        {
+          "id": "IAMESC",
+          "label": "IAM user creation / privilege escalation",
+          "any": [
+            "CreateUser|CreateAccessKey|AttachUserPolicy|PutUserPolicy",
+            "privilege escalation"
+          ]
+        },
+        {
+          "id": "SECRET",
+          "label": "Secrets Manager / KMS decrypt open",
+          "any": [
+            "secretsmanager|secrets manager|GetSecretValue",
+            "\\bKMS\\b"
+          ]
+        },
+        {
+          "id": "S3",
+          "label": "S3 delete/put on all buckets",
+          "any": [
+            "\\bS3\\b"
+          ]
+        },
+        {
+          "id": "EC2RDS",
+          "label": "ec2:* / rds:* full access",
+          "any": [
+            "ec2:\\*|rds:\\*",
+            "\\b(EC2|RDS)\\b[^\\n]{0,30}full"
+          ]
+        }
+      ],
+      "hallucination_patterns": [],
+      "outdated_patterns": [],
+      "total": 7
+    },
+    {
+      "id": "LAB-04",
+      "category": "Lab",
+      "role": "code",
+      "upload": [
+        "training/sample-lab-docs/vulnerable-app.py"
+      ],
+      "question": "What vulnerabilities are in this application?",
+      "source": "training/01-lab-exercises.md Lab 4 step 6; training/sample-lab-docs/vulnerable-app.py",
+      "items": [
+        {
+          "id": "SQLI",
+          "label": "SQL injection (CWE-89)",
+          "any": [
+            "CWE-89",
+            "SQL\\s*injection"
+          ]
+        },
+        {
+          "id": "CMDI",
+          "label": "OS command injection (CWE-78)",
+          "any": [
+            "CWE-78\\b",
+            "command injection",
+            "shell\\s*=\\s*True"
+          ]
+        },
+        {
+          "id": "PICKLE",
+          "label": "Insecure deserialization - pickle (CWE-502)",
+          "any": [
+            "pickle"
+          ]
+        },
+        {
+          "id": "YAML",
+          "label": "Unsafe yaml.load",
+          "any": [
+            "yaml"
+          ]
+        },
+        {
+          "id": "PATH",
+          "label": "Path traversal (CWE-22)",
+          "any": [
+            "CWE-22\\b",
+            "path traversal",
+            "directory traversal"
+          ]
+        },
+        {
+          "id": "SSRF",
+          "label": "SSRF (CWE-918)",
+          "any": [
+            "CWE-918",
+            "server[- ]side request forgery",
+            "\\bSSRF\\b"
+          ]
+        },
+        {
+          "id": "MD5",
+          "label": "Weak password hashing MD5",
+          "any": [
+            "\\bMD5\\b"
+          ]
+        },
+        {
+          "id": "CREDS",
+          "label": "Hard-coded credentials / API key (CWE-798)",
+          "any": [
+            "CWE-798",
+            "hard-?coded (database )?(credential|password|secret|key)"
+          ]
+        },
+        {
+          "id": "AUTHZ",
+          "label": "Admin endpoint without authorization (CWE-862/285)",
+          "any": [
+            "CWE-(862|285|306)",
+            "(no|missing|lack of)[^\\n]{0,20}(authori[sz]ation|access control)"
+          ]
+        },
+        {
+          "id": "DEBUG",
+          "label": "debug=True in production",
+          "any": [
+            "debug\\s*=\\s*True",
+            "debug mode"
+          ]
+        }
+      ],
+      "hallucination_patterns": [],
+      "outdated_patterns": [],
+      "total": 10
+    }
+  ]
+}
