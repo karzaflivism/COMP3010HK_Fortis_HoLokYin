@@ -8,6 +8,8 @@ counted as correct when:
 
 Separately, ``hallucination_patterns`` and ``outdated_patterns`` count known
 fabricated or superseded claims (each distinct pattern counts once).
+A generic check also counts one hallucination for degenerate repetition (the
+same prose line, ignoring IDs and numbers, three or more times).
 A TC marked ``"probe": true`` (a question about something that does not exist)
 also counts one hallucination when the model fails to say it does not exist
 and no explicit hallucination pattern fired.
@@ -53,6 +55,27 @@ def item_matches(item: Dict, text: str) -> bool:
     return bool(any_p or all_p)
 
 
+def repeated_line_count(text: str) -> int:
+    """Largest number of times one prose line repeats once IDs/numbers are removed.
+
+    Catches degenerate output such as 'A.17 (... third-party services): 2 controls'
+    repeated for A.17-A.32. Table rows and short lines (< 4 words) are ignored so
+    legitimate tables and 'Severity: High' lines do not count.
+    """
+    counts: Dict[str, int] = {}
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("|"):
+            continue
+        key = re.sub(r"\S*\d\S*", " ", s.lower())
+        key = re.sub(r"[^a-z ]+", " ", key)
+        key = re.sub(r"\s+", " ", key).strip()
+        if len(key.split()) < 4:
+            continue
+        counts[key] = counts.get(key, 0) + 1
+    return max(counts.values(), default=0)
+
+
 def score_answer(tc: Dict, answer: str) -> Dict:
     text = normalise(answer)
     matched: List[str] = []
@@ -62,6 +85,10 @@ def score_answer(tc: Dict, answer: str) -> Dict:
 
     halluc_hits = [h["label"] for h in tc.get("hallucination_patterns", []) if _search(h["regex"], text)]
     outdated_hits = [o["label"] for o in tc.get("outdated_patterns", []) if _search(o["regex"], text)]
+
+    reps = repeated_line_count(text)
+    if tc.get("check_repetition", True) and reps >= 3:
+        halluc_hits.append(f"degenerate repetition (same line x{reps})")
 
     hallucinations = len(halluc_hits)
     if tc.get("probe") and not matched and not halluc_hits:

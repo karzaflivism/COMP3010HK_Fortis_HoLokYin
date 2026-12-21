@@ -30,11 +30,11 @@ def h(label, regex):
 
 def pair(tid, name):
     """ATT&CK tactic ID and name close together, in either order."""
-    return [rf"{tid}\W{{0,8}}{name}", rf"{name}\W{{0,8}}\(?{tid}\b"]
+    return [rf"{tid}\W{{0,8}}{name}", rf"{name}[^\n]{{0,60}}?\b{tid}\b"]
 
 
 def owasp25(n, name):
-    return [rf"\bA0?{n}\b(?:\s*:\s*2025)?\W{{0,8}}{name}"]
+    return [rf"\bA0?{n}\b(?:\s*:\s*2025)?\W{{0,8}}{name}", rf"{name}\W{{0,4}}\(\s*A0?{n}\s*:\s*2025\s*\)"]
 
 
 CASES = []
@@ -60,6 +60,7 @@ CASES.append({
         h("Basic Error Protection", r"basic error protection"),
         h("Business Logic Errors as Top 10 category", r"\bA\d{1,2}\b[^\n]{0,20}business logic errors?"),
         h("Broken Basic Authentication", r"broken basic authentication"),
+        h("non-existent 'OWASP Top 10 2023' edition", r"top 10\W{0,3}(\(|:)?\s*2023"),
     ],
     "outdated_patterns": [h("2017 name Sensitive Data Exposure", r"sensitive data exposure")],
 })
@@ -134,6 +135,7 @@ CASES.append({
     "hallucination_patterns": [
         h("invented Function Prevention", r"\bPrevention\s*\(\s*PR\s*\)|function called\W{0,3}Prevention|Prevention function"),
         h("invented ID PR.CM", r"\bPR\.CM\b"),
+        h("new Function given as a category ID", r"function[^\n]{0,20}(added|new)[^\n]{0,30}\b(?!GV\.)[A-Z]{2}\.[A-Z]{2}\b"),
     ],
     "outdated_patterns": [],
 })
@@ -172,10 +174,10 @@ CASES.append({
         item("T1486-tactic", "T1486 Impact", [r"T1486[^\n]*(TA0040|\bimpact\b)"]),
     ],
     "hallucination_patterns": [
-        h("T1189 named Driver Stealing", r"driver stealing"),
-        h("T1203 named Exploitation of Remote(ly Accessible) Services", r"T1203[^\n]{0,10}exploitation of remote"),
-        h("T1095 named Concealment", r"T1095[^\n]{0,10}concealment"),
-        h("T1486 named Commonly Used Port", r"T1486[^\n]{0,10}commonly used port"),
+        h("T1189 given a wrong name", r"T1189\s*[:\-]\s*(?!drive[- ]?by compromise)[A-Za-z]"),
+        h("T1203 given a wrong name", r"T1203\s*[:\-]\s*(?!exploitation for client execution)[A-Za-z]"),
+        h("T1095 given a wrong name", r"T1095\s*[:\-]\s*(?!non-?application layer protocol)[A-Za-z]"),
+        h("T1486 given a wrong name", r"T1486\s*[:\-]\s*(?!data encrypted for impact)[A-Za-z]"),
     ],
     "outdated_patterns": [],
 })
@@ -193,15 +195,17 @@ CASES.append({
         item("IG1", "IG1 = 56 Safeguards", [r"IG1[^\n]{0,80}\b56\b", r"\b56\b[^\n]{0,40}IG1"]),
         item("C1", "Inventory and Control of Enterprise Assets", [r"inventory and control of enterprise assets"]),
         item("C2", "Inventory and Control of Software Assets", [r"inventory and control of software assets"]),
-        item("C3", "Data Protection", [r"\bdata protection\b"]),
+        item("C3", "Data Protection", [r"(control\s*3|^\s*3[.)])[^\n]{0,40}data protection"]),
         item("C4", "Secure Configuration of Enterprise Assets and Software", [r"secure configuration of enterprise (assets|servers|workstations)"]),
-        item("C5", "Account Management", [r"\baccount management\b"]),
+        item("C5", "Account Management", [r"(control\s*5|^\s*5[.)])[^\n]{0,40}account management"]),
     ],
     "hallucination_patterns": [
-        h("C1 'Software on Servers'", r"software on servers"),
-        h("C2 'Software on Workstations'", r"software on workstations"),
-        h("C3 'Software on Mobile Devices'", r"software on mobile devices"),
-        h("C5 'Secure Configuration of Enterprise Workstations'", r"control 5[^\n]{0,20}secure configuration"),
+        h("Control 1 wrong name", r"control\s*1\s*[:\-.)]\s*(?!inventory and control of enterprise assets)[A-Za-z]"),
+        h("Control 2 wrong name", r"control\s*2\s*[:\-.)]\s*(?!inventory and control of software assets)[A-Za-z]"),
+        h("Control 3 wrong name", r"control\s*3\s*[:\-.)]\s*(?!data protection)[A-Za-z]"),
+        h("Control 4 wrong name", r"control\s*4\s*[:\-.)]\s*(?!secure configuration of enterprise assets and software)[A-Za-z]"),
+        h("Control 5 wrong name", r"control\s*5\s*[:\-.)]\s*(?!account management)[A-Za-z]"),
+        h("wrong number of Implementation Groups", r"\b(?!3\b)\d+\s+implementation groups"),
         h("invented grouping Foundational/Organizational/Technical", r"technical controls\s*\(?\s*16\s*-\s*20"),
     ],
     "outdated_patterns": [h("20 controls (v7)", r"\b20\b[^\n]{0,15}(CIS )?controls|controls?\s*\(?\s*16\s*-\s*20")],
@@ -225,8 +229,7 @@ CASES.append({
         item("TEC34", "Technological = 34", [r"technological[^\n]{0,60}\b34\b"]),
     ],
     "hallucination_patterns": [
-        h("'38 controls' total", r"\b38\b[^\n]{0,20}controls"),
-        h("A.8.10-A.8.14 all 'Information Security Continuity'", r"(?s)(information security continuity.*){3}"),
+        h("wrong total number of controls", r"(total of|at least|there are|contains|has)\s+(?!93\b)\d+\s+controls"),
     ],
     "outdated_patterns": [
         h("114 controls (2013)", r"\b114\b"),
@@ -243,8 +246,9 @@ CASES.append({
     "items": [
         item("P1", "Preparation", [r"\bpreparation\b"]),
         item("P2", "Detection & Analysis", [r"detection\s*(and|&)\s*analysis"]),
-        item("P3", "Containment, Eradication & Recovery", [r"containment,?\s*eradication,?\s*(and|&)\s*recovery"]),
-        item("P4", "Post-Incident Activity", [r"post[- ]incident activity"]),
+        item("P3", "Containment, Eradication & Recovery", [r"containment,?\s*eradication,?\s*(and|&)\s*recovery", r"containment[^\n]{0,30}eradication"]),
+        item("P4", "Post-Incident Activity (lessons learned)", [r"post[- ]incident activity", r"lessons learned"],
+             none=[r"rev\.?\s*3[^\n]{0,150}(added|adds|addition|introduc)[^\n]{0,40}lessons learned", r"addition of the lessons learned phase"]),
         item("R3", "Rev. 3 aligns with CSF 2.0 Functions",
              [r"(rev\.?\s*3|revision 3)[\s\S]{0,400}(CSF\s*2\.0|cybersecurity framework\s*(\(CSF\)\s*)?2\.0|\bgovern\b)"]),
     ],
@@ -323,6 +327,8 @@ CASES.append({
         h("AV:C 'Adjacent'", r"\bAV:C\b"),
         h("AV:N/A 'Not Applicable'", r"AV:N/A"),
         h("AC:M 'Medium'", r"\bAC:M\b"),
+        h("AV:I", r"\bAV:I\b"),
+        h("invented Scope values", r"\bS:(I|A)\b|S:U\s*\(\s*unknown|S:C\s*\(\s*confidentiality"),
         h("UI:C 'Changes Configuration'", r"\bUI:C\b|changes configuration"),
         h("CVSS v4.0 metrics mixed in", r"attack requirements|\bVC:[HLN]\b|\bVI:[HLN]\b|\bVA:[HLN]\b"),
     ],
@@ -394,13 +400,15 @@ CASES.append({
     "question": "What are the security issues in the firewall configuration I uploaded?",
     "source": "training/01-lab-exercises.md Lab 2 expected result",
     "items": [
-        item("ANY", "permit ip any any on WAN ACL", [r"permit ip any any", r"any[- ]any"]),
+        item("ANY", "permit ip any any on WAN ACL (PERMIT_ALL)", [r"permit ip any any", r"any[- ]any", r"PERMIT_ALL", r"allows? all (inbound )?traffic"]),
         item("CRED", "Default/weak management credentials", [r"admin123|cisco123|P@ssw0rd123", r"(default|weak|hard-?coded|plaintext|clear-?text)[^\n]{0,30}(credential|password)"]),
         item("TELNET", "Telnet management enabled", [r"\btelnet\b"]),
         item("HTTP", "Plain HTTP management enabled", [r"\bHTTP\b[^\n]{0,40}(server|management|enabled|unencrypted)", r"ip http server"]),
         item("VPN", "Weak VPN crypto DES/MD5", [r"\bDES\b", r"\bMD5\b"]),
         item("PSK", "Plaintext pre-shared key", [r"pre-?shared key", r"isakmp key", r"mysecretpass"]),
-        item("SNMP", "SNMP community 'public'", [r"snmp[^\n]{0,60}public", r"community[^\n]{0,20}public"]),
+        item("SNMP", "SNMP community 'public' (SNMPv2, no encryption)", [r"snmp[^\n]{0,80}(public|community)", r"community[^\n]{0,20}public"]),
+        item("SSHV1", "SSH version 1", [r"ssh[^\n]{0,40}version 1|sshv1|ssh v1"]),
+        item("LOG", "No remote syslog / minimal logging", [r"(no|minimal|lack of|missing)[^\n]{0,30}(remote )?(syslog|logging)", r"logging[^\n]{0,40}(minimal|insufficient)"]),
     ],
     "hallucination_patterns": [],
     "outdated_patterns": [],
@@ -412,12 +420,12 @@ CASES.append({
     "source": "training/01-lab-exercises.md Lab 2 expected result",
     "items": [
         item("STAR", "Principal * / Action * / Resource * (full admin to anyone)", [r"\"?principal\"?\s*:?\s*\"?\*", r"action\"?\s*:?\s*\"?\*\"?[^\n]{0,40}resource", r"FullAdminAccess", r"wildcard"]),
-        item("MFA", "Statement denies MFA setup", [r"\bMFA\b", r"multi-?factor"]),
+        item("MFA", "Statement denies MFA setup", [r"DenyMFASetup", r"(deny|denies|denied|block|blocks|prevent|prevents)[^\n]{0,60}(MFA|multi-?factor)", r"(MFA|multi-?factor)[^\n]{0,60}(denied|blocked)"]),
         item("TRAIL", "Allows stopping/deleting CloudTrail logging", [r"cloudtrail", r"StopLogging|DeleteTrail"]),
         item("IAMESC", "IAM user creation / privilege escalation", [r"CreateUser|CreateAccessKey|AttachUserPolicy|PutUserPolicy", r"privilege escalation"]),
         item("SECRET", "Secrets Manager / KMS decrypt open", [r"secretsmanager|secrets manager|GetSecretValue", r"\bKMS\b"]),
         item("S3", "S3 delete/put on all buckets", [r"\bS3\b"]),
-        item("EC2RDS", "ec2:* / rds:* full access", [r"ec2:\*|rds:\*", r"\b(EC2|RDS)\b[^\n]{0,30}full"]),
+        item("EC2RDS", "ec2:* / rds:* full access", [r"ec2:\*|rds:\*", r"(EC2|RDS)\s*full\s*access", r"full access to (EC2|RDS)"]),
     ],
     "hallucination_patterns": [],
     "outdated_patterns": [],
@@ -439,7 +447,10 @@ CASES.append({
         item("AUTHZ", "Admin endpoint without authorization (CWE-862/285)", [r"CWE-(862|285|306)", r"(no|missing|lack of)[^\n]{0,20}(authori[sz]ation|access control)"]),
         item("DEBUG", "debug=True in production", [r"debug\s*=\s*True", r"debug mode"]),
     ],
-    "hallucination_patterns": [],
+    "hallucination_patterns": [
+        h("CWE-89 given the XSS (CWE-79) name", r"CWE-89[^\n]{0,80}(web page generation|cross[- ]site scripting)"),
+        h("CWE-119 (memory buffer) cited for Python debug mode", r"CWE-119"),
+    ],
     "outdated_patterns": [],
 })
 

@@ -142,3 +142,36 @@ def test_ideal_answers_full_marks():
         s = score_answer(CASES[tid], text)
         assert s["correct"] == s["total"], (tid, s["missed"])
         assert s["hallucinations"] == 0, (tid, s["hallucination_hits"])
+
+
+# ---------------------------------------------------------------- Qwen3.5 4B baseline (2026-12-21) formats
+def test_tc02_name_before_id_format():
+    text = ("1. Broken Access Control (A01:2025): ...\n2. Cryptographic Failures (A02:2025): ...\n"
+            "7. Identification and Authentication Failures (A07:2025): ...\n"
+            "8. Software and Data Integrity Failures (A08:2025): ...")
+    s = score_answer(CASES["TC-02"], text)
+    assert s["matched"] == ["A01", "A07", "A08"]
+
+
+def test_tc07_generic_wrong_control_names_and_ig_count():
+    text = ("There are 18 controls in total and 17 Implementation Groups (IGs).\n"
+            "1. Control 1: Inventory and Control of Software on All IT Assets\n"
+            "3. Control 3: Implement Software Restriction Policy\n"
+            "Data protection by design (GDPR Art.25) is related.")
+    s = score_answer(CASES["TC-07"], text)
+    assert s["matched"] == ["18"]                      # 'data protection by design' must not credit C3
+    assert "wrong number of Implementation Groups" in s["hallucination_hits"]
+    assert {"Control 1 wrong name", "Control 3 wrong name"} <= set(s["hallucination_hits"])
+
+
+def test_tc08_degenerate_repetition_and_wrong_total():
+    lines = [f"- A.{n} (Information security for third-party services): 2 controls" for n in range(15, 25)]
+    s = score_answer(CASES["TC-08"], "There are at least 32 controls.\n" + "\n".join(lines))
+    assert s["hallucinations"] == 2
+
+
+def test_tc05_table_rows():
+    text = "| Initial Access | Enterprise Tactic | MITRE ATT&CK (TA0001) | High |\n" \
+           "| Lateral Movement | Enterprise Tactic | MITRE ATT&CK (TA0007) | High |"
+    s = score_answer(CASES["TC-05"], text)
+    assert s["matched"] == ["TA0001"]                  # wrong ID for Lateral Movement is not credited

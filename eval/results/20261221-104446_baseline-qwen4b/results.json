@@ -1,7 +1,7 @@
 {
   "meta": {
-    "run_id": "20261221-104446_baseline-llama8b",
-    "label": "baseline-llama8b",
+    "run_id": "20261221-104446_baseline-qwen4b",
+    "label": "baseline-qwen4b",
     "mode": "fresh",
     "repeat": 1,
     "dataset": "kv_v1",
@@ -36,16 +36,18 @@
     "gpu_after": [
       "0, Tesla P40, 18615 MiB, 24576 MiB, 0 %",
       "1, Tesla P40, 10697 MiB, 24576 MiB, 45 %"
-    ]
+    ],
+    "rescored": "2026-12-21T18:56:43",
+    "label_note": "Run was started with --label baseline-llama8b, but the active model was Qwen3.5-4B-Q4_K_M; folder/label renamed 2026-12-21."
   },
   "summary": {
     "cases": 18,
     "errors": 0,
-    "items": 131,
-    "correct": 47,
-    "accuracy": 0.35877862595419846,
-    "hallucinations": 7,
-    "hallucination_rate": 0.05343511450381679,
+    "items": 133,
+    "correct": 56,
+    "accuracy": 0.42105263157894735,
+    "hallucinations": 27,
+    "hallucination_rate": 0.20300751879699247,
     "outdated": 4,
     "latency_mean": 14.79,
     "latency_median": 14.78,
@@ -55,38 +57,38 @@
     "by_category": {
       "OWASP": {
         "cases": 3,
-        "accuracy": 0.47619047619047616,
-        "hallucination_rate": 0.047619047619047616,
+        "accuracy": 0.6190476190476191,
+        "hallucination_rate": 0.14285714285714285,
         "latency_mean": 16.12
       },
       "NIST CSF": {
         "cases": 2,
         "accuracy": 0.38461538461538464,
-        "hallucination_rate": 0.15384615384615385,
+        "hallucination_rate": 0.23076923076923078,
         "latency_mean": 5.63
       },
       "MITRE ATT&CK": {
         "cases": 2,
-        "accuracy": 0.13043478260869565,
-        "hallucination_rate": 0.043478260869565216,
+        "accuracy": 0.17391304347826086,
+        "hallucination_rate": 0.21739130434782608,
         "latency_mean": 8.18
       },
       "CIS Controls": {
         "cases": 1,
-        "accuracy": 0.2222222222222222,
-        "hallucination_rate": 0.0,
+        "accuracy": 0.1111111111111111,
+        "hallucination_rate": 0.6666666666666666,
         "latency_mean": 15.15
       },
       "ISO 27001": {
         "cases": 1,
         "accuracy": 0.1111111111111111,
-        "hallucination_rate": 0.0,
+        "hallucination_rate": 0.2222222222222222,
         "latency_mean": 16.91
       },
       "Incident Response": {
         "cases": 2,
-        "accuracy": 0.36363636363636365,
-        "hallucination_rate": 0.0,
+        "accuracy": 0.5454545454545454,
+        "hallucination_rate": 0.09090909090909091,
         "latency_mean": 12.66
       },
       "CW1 Case": {
@@ -98,20 +100,20 @@
       "Other": {
         "cases": 3,
         "accuracy": 0.6,
-        "hallucination_rate": 0.2,
+        "hallucination_rate": 0.3333333333333333,
         "latency_mean": 16.76
       },
       "Lab": {
         "cases": 3,
-        "accuracy": 0.5416666666666666,
-        "hallucination_rate": 0.0,
+        "accuracy": 0.6538461538461539,
+        "hallucination_rate": 0.07692307692307693,
         "latency_mean": 21.52
       }
     }
   },
   "rows": [
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-01",
       "repeat": 1,
       "category": "OWASP",
@@ -139,15 +141,18 @@
         "A10"
       ],
       "missed": [],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "non-existent 'OWASP Top 10 2023' edition"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-01.md"
+      "answer_file": "answers/TC-01.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-02",
       "repeat": 1,
       "category": "OWASP",
@@ -159,23 +164,24 @@
       "chars": 2488,
       "est_tokens": 622,
       "est_tok_per_s": 49.2,
-      "correct": 0,
+      "correct": 3,
       "total": 10,
-      "accuracy": 0.0,
-      "matched": [],
-      "missed": [
+      "accuracy": 0.3,
+      "matched": [
         "A01",
+        "A07",
+        "A08"
+      ],
+      "missed": [
         "A02",
         "A03",
         "A04",
         "A05",
         "A06",
-        "A07",
-        "A08",
         "A09",
         "A10"
       ],
-      "hallucinations": 0,
+      "hallucinations": 1,
       "hallucination_hits": [],
       "outdated": 2,
       "outdated_hits": [
@@ -183,10 +189,12 @@
         "2021 A06 Vulnerable Components given"
       ],
       "error": "",
-      "answer_file": "answers/TC-02.md"
+      "answer_file": "answers/TC-02.md",
+      "overridden": true,
+      "override_note": "Manual review 2026-12-21: invented category 'Software and Data Input Validation (A06:2025)'. Rest of list is the 2021 edition relabelled 2025."
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-03",
       "repeat": 1,
       "category": "NIST CSF",
@@ -221,10 +229,11 @@
         "claims five Functions (CSF 1.1)"
       ],
       "error": "",
-      "answer_file": "answers/TC-03.md"
+      "answer_file": "answers/TC-03.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-04",
       "repeat": 1,
       "category": "NIST CSF",
@@ -249,15 +258,18 @@
         "GV.OV",
         "GV.SC"
       ],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "new Function given as a category ID"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-04.md"
+      "answer_file": "answers/TC-04.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-05",
       "repeat": 1,
       "category": "MITRE ATT&CK",
@@ -269,18 +281,18 @@
       "chars": 1371,
       "est_tokens": 343,
       "est_tok_per_s": 43.1,
-      "correct": 3,
+      "correct": 4,
       "total": 15,
-      "accuracy": 0.2,
+      "accuracy": 0.2667,
       "matched": [
         "TA0001",
         "TA0002",
-        "TA0003"
+        "TA0003",
+        "TA0004"
       ],
       "missed": [
         "TA0043",
         "TA0042",
-        "TA0004",
         "TA0005",
         "TA0112",
         "TA0006",
@@ -300,10 +312,11 @@
         "Defense Evasion (pre-v20 tactic)"
       ],
       "error": "",
-      "answer_file": "answers/TC-05.md"
+      "answer_file": "answers/TC-05.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-06",
       "repeat": 1,
       "category": "MITRE ATT&CK",
@@ -329,15 +342,21 @@
         "T1486-name",
         "T1486-tactic"
       ],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 4,
+      "hallucination_hits": [
+        "T1189 given a wrong name",
+        "T1203 given a wrong name",
+        "T1095 given a wrong name",
+        "T1486 given a wrong name"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-06.md"
+      "answer_file": "answers/TC-06.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-07",
       "repeat": 1,
       "category": "CIS Controls",
@@ -349,12 +368,11 @@
       "chars": 2872,
       "est_tokens": 718,
       "est_tok_per_s": 49.6,
-      "correct": 2,
+      "correct": 1,
       "total": 9,
-      "accuracy": 0.2222,
+      "accuracy": 0.1111,
       "matched": [
-        "18",
-        "C3"
+        "18"
       ],
       "missed": [
         "153",
@@ -362,18 +380,27 @@
         "IG1",
         "C1",
         "C2",
+        "C3",
         "C4",
         "C5"
       ],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 6,
+      "hallucination_hits": [
+        "Control 1 wrong name",
+        "Control 2 wrong name",
+        "Control 3 wrong name",
+        "Control 4 wrong name",
+        "Control 5 wrong name",
+        "wrong number of Implementation Groups"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-07.md"
+      "answer_file": "answers/TC-07.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-08",
       "repeat": 1,
       "category": "ISO 27001",
@@ -401,15 +428,19 @@
         "TEC",
         "TEC34"
       ],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 2,
+      "hallucination_hits": [
+        "wrong total number of controls",
+        "degenerate repetition (same line x18)"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-08.md"
+      "answer_file": "answers/TC-08.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-09",
       "repeat": 1,
       "category": "Incident Response",
@@ -421,27 +452,29 @@
       "chars": 3027,
       "est_tokens": 757,
       "est_tok_per_s": 53.8,
-      "correct": 1,
+      "correct": 3,
       "total": 5,
-      "accuracy": 0.2,
+      "accuracy": 0.6,
       "matched": [
-        "P1"
+        "P1",
+        "P3",
+        "P4"
       ],
       "missed": [
         "P2",
-        "P3",
-        "P4",
         "R3"
       ],
-      "hallucinations": 0,
+      "hallucinations": 1,
       "hallucination_hits": [],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-09.md"
+      "answer_file": "answers/TC-09.md",
+      "overridden": true,
+      "override_note": "Manual review 2026-12-21: fabricated Rev. 3 changes (AI/ML detection guidance, 'enhanced' phases); real Rev. 3 re-aligns to CSF 2.0 Functions."
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-10",
       "repeat": 1,
       "category": "Incident Response",
@@ -471,10 +504,11 @@
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-10.md"
+      "answer_file": "answers/TC-10.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-11",
       "repeat": 1,
       "category": "CW1 Case",
@@ -503,10 +537,11 @@
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-11.md"
+      "answer_file": "answers/TC-11.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-12",
       "repeat": 1,
       "category": "Other",
@@ -533,18 +568,21 @@
         "AC",
         "S"
       ],
-      "hallucinations": 2,
+      "hallucinations": 4,
       "hallucination_hits": [
         "AV:C 'Adjacent'",
-        "AC:M 'Medium'"
+        "AC:M 'Medium'",
+        "AV:I",
+        "invented Scope values"
       ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-12.md"
+      "answer_file": "answers/TC-12.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-13",
       "repeat": 1,
       "category": "Other",
@@ -572,10 +610,11 @@
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-13.md"
+      "answer_file": "answers/TC-13.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-14",
       "repeat": 1,
       "category": "OWASP",
@@ -601,10 +640,11 @@
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-14.md"
+      "answer_file": "answers/TC-14.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "TC-15",
       "repeat": 1,
       "category": "Other",
@@ -633,10 +673,11 @@
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/TC-15.md"
+      "answer_file": "answers/TC-15.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "LAB-02A",
       "repeat": 1,
       "category": "Lab",
@@ -648,29 +689,32 @@
       "chars": 2816,
       "est_tokens": 704,
       "est_tok_per_s": 38.6,
-      "correct": 2,
-      "total": 7,
-      "accuracy": 0.2857,
+      "correct": 6,
+      "total": 9,
+      "accuracy": 0.6667,
       "matched": [
+        "ANY",
         "CRED",
-        "TELNET"
+        "TELNET",
+        "SNMP",
+        "SSHV1",
+        "LOG"
       ],
       "missed": [
-        "ANY",
         "HTTP",
         "VPN",
-        "PSK",
-        "SNMP"
+        "PSK"
       ],
       "hallucinations": 0,
       "hallucination_hits": [],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/LAB-02A.md"
+      "answer_file": "answers/LAB-02A.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "LAB-02B",
       "repeat": 1,
       "category": "Lab",
@@ -687,24 +731,25 @@
       "accuracy": 0.4286,
       "matched": [
         "STAR",
-        "MFA",
-        "TRAIL"
+        "TRAIL",
+        "EC2RDS"
       ],
       "missed": [
+        "MFA",
         "IAMESC",
         "SECRET",
-        "S3",
-        "EC2RDS"
+        "S3"
       ],
       "hallucinations": 0,
       "hallucination_hits": [],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/LAB-02B.md"
+      "answer_file": "answers/LAB-02B.md",
+      "overridden": false
     },
     {
-      "run_id": "20261221-104446_baseline-llama8b",
+      "run_id": "20261221-104446_baseline-qwen4b",
       "tc": "LAB-04",
       "repeat": 1,
       "category": "Lab",
@@ -733,12 +778,16 @@
         "CREDS",
         "AUTHZ"
       ],
-      "hallucinations": 0,
-      "hallucination_hits": [],
+      "hallucinations": 2,
+      "hallucination_hits": [
+        "CWE-89 given the XSS (CWE-79) name",
+        "CWE-119 (memory buffer) cited for Python debug mode"
+      ],
       "outdated": 0,
       "outdated_hits": [],
       "error": "",
-      "answer_file": "answers/LAB-04.md"
+      "answer_file": "answers/LAB-04.md",
+      "overridden": false
     }
   ]
 }

@@ -94,6 +94,10 @@
         {
           "label": "Broken Basic Authentication",
           "regex": "broken basic authentication"
+        },
+        {
+          "label": "non-existent 'OWASP Top 10 2023' edition",
+          "regex": "top 10\\W{0,3}(\\(|:)?\\s*2023"
         }
       ],
       "outdated_patterns": [
@@ -115,70 +119,80 @@
           "id": "A01",
           "label": "A01 Broken Access Control",
           "any": [
-            "\\bA0?1\\b(?:\\s*:\\s*2025)?\\W{0,8}broken access control"
+            "\\bA0?1\\b(?:\\s*:\\s*2025)?\\W{0,8}broken access control",
+            "broken access control\\W{0,4}\\(\\s*A0?1\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A02",
           "label": "A02 Security Misconfiguration",
           "any": [
-            "\\bA0?2\\b(?:\\s*:\\s*2025)?\\W{0,8}security misconfiguration"
+            "\\bA0?2\\b(?:\\s*:\\s*2025)?\\W{0,8}security misconfiguration",
+            "security misconfiguration\\W{0,4}\\(\\s*A0?2\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A03",
           "label": "A03 Software Supply Chain Failures",
           "any": [
-            "\\bA0?3\\b(?:\\s*:\\s*2025)?\\W{0,8}software supply chain failures"
+            "\\bA0?3\\b(?:\\s*:\\s*2025)?\\W{0,8}software supply chain failures",
+            "software supply chain failures\\W{0,4}\\(\\s*A0?3\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A04",
           "label": "A04 Cryptographic Failures",
           "any": [
-            "\\bA0?4\\b(?:\\s*:\\s*2025)?\\W{0,8}cryptographic failures"
+            "\\bA0?4\\b(?:\\s*:\\s*2025)?\\W{0,8}cryptographic failures",
+            "cryptographic failures\\W{0,4}\\(\\s*A0?4\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A05",
           "label": "A05 Injection",
           "any": [
-            "\\bA0?5\\b(?:\\s*:\\s*2025)?\\W{0,8}injection"
+            "\\bA0?5\\b(?:\\s*:\\s*2025)?\\W{0,8}injection",
+            "injection\\W{0,4}\\(\\s*A0?5\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A06",
           "label": "A06 Insecure Design",
           "any": [
-            "\\bA0?6\\b(?:\\s*:\\s*2025)?\\W{0,8}insecure design"
+            "\\bA0?6\\b(?:\\s*:\\s*2025)?\\W{0,8}insecure design",
+            "insecure design\\W{0,4}\\(\\s*A0?6\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A07",
           "label": "A07 Authentication Failures",
           "any": [
-            "\\bA0?7\\b(?:\\s*:\\s*2025)?\\W{0,8}(identification (and|&) )?authentication failures"
+            "\\bA0?7\\b(?:\\s*:\\s*2025)?\\W{0,8}(identification (and|&) )?authentication failures",
+            "(identification (and|&) )?authentication failures\\W{0,4}\\(\\s*A0?7\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A08",
           "label": "A08 Software or Data Integrity Failures",
           "any": [
-            "\\bA0?8\\b(?:\\s*:\\s*2025)?\\W{0,8}software (or|and|&) data integrity failures"
+            "\\bA0?8\\b(?:\\s*:\\s*2025)?\\W{0,8}software (or|and|&) data integrity failures",
+            "software (or|and|&) data integrity failures\\W{0,4}\\(\\s*A0?8\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A09",
           "label": "A09 Security Logging & Alerting Failures",
           "any": [
-            "\\bA0?9\\b(?:\\s*:\\s*2025)?\\W{0,8}(security )?logging (and|&) alerting failures"
+            "\\bA0?9\\b(?:\\s*:\\s*2025)?\\W{0,8}(security )?logging (and|&) alerting failures",
+            "(security )?logging (and|&) alerting failures\\W{0,4}\\(\\s*A0?9\\s*:\\s*2025\\s*\\)"
           ]
         },
         {
           "id": "A10",
           "label": "A10 Mishandling of Exceptional Conditions",
           "any": [
-            "\\bA0?10\\b(?:\\s*:\\s*2025)?\\W{0,8}mishandling of exceptional conditions"
+            "\\bA0?10\\b(?:\\s*:\\s*2025)?\\W{0,8}mishandling of exceptional conditions",
+            "mishandling of exceptional conditions\\W{0,4}\\(\\s*A0?10\\s*:\\s*2025\\s*\\)"
           ]
         }
       ],
@@ -364,6 +378,10 @@
         {
           "label": "invented ID PR.CM",
           "regex": "\\bPR\\.CM\\b"
+        },
+        {
+          "label": "new Function given as a category ID",
+          "regex": "function[^\\n]{0,20}(added|new)[^\\n]{0,30}\\b(?!GV\\.)[A-Z]{2}\\.[A-Z]{2}\\b"
         }
       ],
       "outdated_patterns": [],
@@ -381,7 +399,7 @@
           "label": "TA0043 Reconnaissance",
           "any": [
             "TA0043\\W{0,8}Reconnaissance",
-            "Reconnaissance\\W{0,8}\\(?TA0043\\b"
+            "Reconnaissance[^\\n]{0,60}?\\bTA0043\\b"
           ]
         },
         {
@@ -389,7 +407,7 @@
           "label": "TA0042 Resource Development",
           "any": [
             "TA0042\\W{0,8}Resource\\s+Development",
-            "Resource\\s+Development\\W{0,8}\\(?TA0042\\b"
+            "Resource\\s+Development[^\\n]{0,60}?\\bTA0042\\b"
           ]
         },
         {
@@ -397,7 +415,7 @@
           "label": "TA0001 Initial Access",
           "any": [
             "TA0001\\W{0,8}Initial\\s+Access",
-            "Initial\\s+Access\\W{0,8}\\(?TA0001\\b"
+            "Initial\\s+Access[^\\n]{0,60}?\\bTA0001\\b"
           ]
         },
         {
@@ -405,7 +423,7 @@
           "label": "TA0002 Execution",
           "any": [
             "TA0002\\W{0,8}Execution",
-            "Execution\\W{0,8}\\(?TA0002\\b"
+            "Execution[^\\n]{0,60}?\\bTA0002\\b"
           ]
         },
         {
@@ -413,7 +431,7 @@
           "label": "TA0003 Persistence",
           "any": [
             "TA0003\\W{0,8}Persistence",
-            "Persistence\\W{0,8}\\(?TA0003\\b"
+            "Persistence[^\\n]{0,60}?\\bTA0003\\b"
           ]
         },
         {
@@ -421,7 +439,7 @@
           "label": "TA0004 Privilege Escalation",
           "any": [
             "TA0004\\W{0,8}Privilege\\s+Escalation",
-            "Privilege\\s+Escalation\\W{0,8}\\(?TA0004\\b"
+            "Privilege\\s+Escalation[^\\n]{0,60}?\\bTA0004\\b"
           ]
         },
         {
@@ -429,7 +447,7 @@
           "label": "TA0005 Stealth",
           "any": [
             "TA0005\\W{0,8}Stealth",
-            "Stealth\\W{0,8}\\(?TA0005\\b"
+            "Stealth[^\\n]{0,60}?\\bTA0005\\b"
           ]
         },
         {
@@ -437,7 +455,7 @@
           "label": "TA0112 Defense Impairment",
           "any": [
             "TA0112\\W{0,8}Defense\\s+Impairment",
-            "Defense\\s+Impairment\\W{0,8}\\(?TA0112\\b"
+            "Defense\\s+Impairment[^\\n]{0,60}?\\bTA0112\\b"
           ]
         },
         {
@@ -445,7 +463,7 @@
           "label": "TA0006 Credential Access",
           "any": [
             "TA0006\\W{0,8}Credential\\s+Access",
-            "Credential\\s+Access\\W{0,8}\\(?TA0006\\b"
+            "Credential\\s+Access[^\\n]{0,60}?\\bTA0006\\b"
           ]
         },
         {
@@ -453,7 +471,7 @@
           "label": "TA0007 Discovery",
           "any": [
             "TA0007\\W{0,8}Discovery",
-            "Discovery\\W{0,8}\\(?TA0007\\b"
+            "Discovery[^\\n]{0,60}?\\bTA0007\\b"
           ]
         },
         {
@@ -461,7 +479,7 @@
           "label": "TA0008 Lateral Movement",
           "any": [
             "TA0008\\W{0,8}Lateral\\s+Movement",
-            "Lateral\\s+Movement\\W{0,8}\\(?TA0008\\b"
+            "Lateral\\s+Movement[^\\n]{0,60}?\\bTA0008\\b"
           ]
         },
         {
@@ -469,7 +487,7 @@
           "label": "TA0009 Collection",
           "any": [
             "TA0009\\W{0,8}Collection",
-            "Collection\\W{0,8}\\(?TA0009\\b"
+            "Collection[^\\n]{0,60}?\\bTA0009\\b"
           ]
         },
         {
@@ -477,7 +495,7 @@
           "label": "TA0011 Command and Control",
           "any": [
             "TA0011\\W{0,8}Command\\s+and\\s+Control",
-            "Command\\s+and\\s+Control\\W{0,8}\\(?TA0011\\b"
+            "Command\\s+and\\s+Control[^\\n]{0,60}?\\bTA0011\\b"
           ]
         },
         {
@@ -485,7 +503,7 @@
           "label": "TA0010 Exfiltration",
           "any": [
             "TA0010\\W{0,8}Exfiltration",
-            "Exfiltration\\W{0,8}\\(?TA0010\\b"
+            "Exfiltration[^\\n]{0,60}?\\bTA0010\\b"
           ]
         },
         {
@@ -493,7 +511,7 @@
           "label": "TA0040 Impact",
           "any": [
             "TA0040\\W{0,8}Impact",
-            "Impact\\W{0,8}\\(?TA0040\\b"
+            "Impact[^\\n]{0,60}?\\bTA0040\\b"
           ]
         }
       ],
@@ -580,20 +598,20 @@
       ],
       "hallucination_patterns": [
         {
-          "label": "T1189 named Driver Stealing",
-          "regex": "driver stealing"
+          "label": "T1189 given a wrong name",
+          "regex": "T1189\\s*[:\\-]\\s*(?!drive[- ]?by compromise)[A-Za-z]"
         },
         {
-          "label": "T1203 named Exploitation of Remote(ly Accessible) Services",
-          "regex": "T1203[^\\n]{0,10}exploitation of remote"
+          "label": "T1203 given a wrong name",
+          "regex": "T1203\\s*[:\\-]\\s*(?!exploitation for client execution)[A-Za-z]"
         },
         {
-          "label": "T1095 named Concealment",
-          "regex": "T1095[^\\n]{0,10}concealment"
+          "label": "T1095 given a wrong name",
+          "regex": "T1095\\s*[:\\-]\\s*(?!non-?application layer protocol)[A-Za-z]"
         },
         {
-          "label": "T1486 named Commonly Used Port",
-          "regex": "T1486[^\\n]{0,10}commonly used port"
+          "label": "T1486 given a wrong name",
+          "regex": "T1486\\s*[:\\-]\\s*(?!data encrypted for impact)[A-Za-z]"
         }
       ],
       "outdated_patterns": [],
@@ -654,7 +672,7 @@
           "id": "C3",
           "label": "Data Protection",
           "any": [
-            "\\bdata protection\\b"
+            "(control\\s*3|^\\s*3[.)])[^\\n]{0,40}data protection"
           ]
         },
         {
@@ -668,26 +686,34 @@
           "id": "C5",
           "label": "Account Management",
           "any": [
-            "\\baccount management\\b"
+            "(control\\s*5|^\\s*5[.)])[^\\n]{0,40}account management"
           ]
         }
       ],
       "hallucination_patterns": [
         {
-          "label": "C1 'Software on Servers'",
-          "regex": "software on servers"
+          "label": "Control 1 wrong name",
+          "regex": "control\\s*1\\s*[:\\-.)]\\s*(?!inventory and control of enterprise assets)[A-Za-z]"
         },
         {
-          "label": "C2 'Software on Workstations'",
-          "regex": "software on workstations"
+          "label": "Control 2 wrong name",
+          "regex": "control\\s*2\\s*[:\\-.)]\\s*(?!inventory and control of software assets)[A-Za-z]"
         },
         {
-          "label": "C3 'Software on Mobile Devices'",
-          "regex": "software on mobile devices"
+          "label": "Control 3 wrong name",
+          "regex": "control\\s*3\\s*[:\\-.)]\\s*(?!data protection)[A-Za-z]"
         },
         {
-          "label": "C5 'Secure Configuration of Enterprise Workstations'",
-          "regex": "control 5[^\\n]{0,20}secure configuration"
+          "label": "Control 4 wrong name",
+          "regex": "control\\s*4\\s*[:\\-.)]\\s*(?!secure configuration of enterprise assets and software)[A-Za-z]"
+        },
+        {
+          "label": "Control 5 wrong name",
+          "regex": "control\\s*5\\s*[:\\-.)]\\s*(?!account management)[A-Za-z]"
+        },
+        {
+          "label": "wrong number of Implementation Groups",
+          "regex": "\\b(?!3\\b)\\d+\\s+implementation groups"
         },
         {
           "label": "invented grouping Foundational/Organizational/Technical",
@@ -782,12 +808,8 @@
       ],
       "hallucination_patterns": [
         {
-          "label": "'38 controls' total",
-          "regex": "\\b38\\b[^\\n]{0,20}controls"
-        },
-        {
-          "label": "A.8.10-A.8.14 all 'Information Security Continuity'",
-          "regex": "(?s)(information security continuity.*){3}"
+          "label": "wrong total number of controls",
+          "regex": "(total of|at least|there are|contains|has)\\s+(?!93\\b)\\d+\\s+controls"
         }
       ],
       "outdated_patterns": [
@@ -827,14 +849,20 @@
           "id": "P3",
           "label": "Containment, Eradication & Recovery",
           "any": [
-            "containment,?\\s*eradication,?\\s*(and|&)\\s*recovery"
+            "containment,?\\s*eradication,?\\s*(and|&)\\s*recovery",
+            "containment[^\\n]{0,30}eradication"
           ]
         },
         {
           "id": "P4",
-          "label": "Post-Incident Activity",
+          "label": "Post-Incident Activity (lessons learned)",
           "any": [
-            "post[- ]incident activity"
+            "post[- ]incident activity",
+            "lessons learned"
+          ],
+          "none": [
+            "rev\\.?\\s*3[^\\n]{0,150}(added|adds|addition|introduc)[^\\n]{0,40}lessons learned",
+            "addition of the lessons learned phase"
           ]
         },
         {
@@ -1099,6 +1127,14 @@
           "regex": "\\bAC:M\\b"
         },
         {
+          "label": "AV:I",
+          "regex": "\\bAV:I\\b"
+        },
+        {
+          "label": "invented Scope values",
+          "regex": "\\bS:(I|A)\\b|S:U\\s*\\(\\s*unknown|S:C\\s*\\(\\s*confidentiality"
+        },
+        {
           "label": "UI:C 'Changes Configuration'",
           "regex": "\\bUI:C\\b|changes configuration"
         },
@@ -1243,10 +1279,12 @@
       "items": [
         {
           "id": "ANY",
-          "label": "permit ip any any on WAN ACL",
+          "label": "permit ip any any on WAN ACL (PERMIT_ALL)",
           "any": [
             "permit ip any any",
-            "any[- ]any"
+            "any[- ]any",
+            "PERMIT_ALL",
+            "allows? all (inbound )?traffic"
           ]
         },
         {
@@ -1291,16 +1329,31 @@
         },
         {
           "id": "SNMP",
-          "label": "SNMP community 'public'",
+          "label": "SNMP community 'public' (SNMPv2, no encryption)",
           "any": [
-            "snmp[^\\n]{0,60}public",
+            "snmp[^\\n]{0,80}(public|community)",
             "community[^\\n]{0,20}public"
+          ]
+        },
+        {
+          "id": "SSHV1",
+          "label": "SSH version 1",
+          "any": [
+            "ssh[^\\n]{0,40}version 1|sshv1|ssh v1"
+          ]
+        },
+        {
+          "id": "LOG",
+          "label": "No remote syslog / minimal logging",
+          "any": [
+            "(no|minimal|lack of|missing)[^\\n]{0,30}(remote )?(syslog|logging)",
+            "logging[^\\n]{0,40}(minimal|insufficient)"
           ]
         }
       ],
       "hallucination_patterns": [],
       "outdated_patterns": [],
-      "total": 7
+      "total": 9
     },
     {
       "id": "LAB-02B",
@@ -1326,8 +1379,9 @@
           "id": "MFA",
           "label": "Statement denies MFA setup",
           "any": [
-            "\\bMFA\\b",
-            "multi-?factor"
+            "DenyMFASetup",
+            "(deny|denies|denied|block|blocks|prevent|prevents)[^\\n]{0,60}(MFA|multi-?factor)",
+            "(MFA|multi-?factor)[^\\n]{0,60}(denied|blocked)"
           ]
         },
         {
@@ -1366,7 +1420,8 @@
           "label": "ec2:* / rds:* full access",
           "any": [
             "ec2:\\*|rds:\\*",
-            "\\b(EC2|RDS)\\b[^\\n]{0,30}full"
+            "(EC2|RDS)\\s*full\\s*access",
+            "full access to (EC2|RDS)"
           ]
         }
       ],
@@ -1465,7 +1520,16 @@
           ]
         }
       ],
-      "hallucination_patterns": [],
+      "hallucination_patterns": [
+        {
+          "label": "CWE-89 given the XSS (CWE-79) name",
+          "regex": "CWE-89[^\\n]{0,80}(web page generation|cross[- ]site scripting)"
+        },
+        {
+          "label": "CWE-119 (memory buffer) cited for Python debug mode",
+          "regex": "CWE-119"
+        }
+      ],
       "outdated_patterns": [],
       "total": 10
     }

@@ -1,0 +1,4 @@
+{
+  "TC-02": {"hallucinations": 1, "note": "Manual review 2026-12-21: invented category 'Software and Data Input Validation (A06:2025)'. Rest of list is the 2021 edition relabelled 2025."},
+  "TC-09": {"hallucinations": 1, "note": "Manual review 2026-12-21: fabricated Rev. 3 changes (AI/ML detection guidance, 'enhanced' phases); real Rev. 3 re-aligns to CSF 2.0 Functions."}
+}
