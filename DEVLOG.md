@@ -8,3 +8,6 @@
 - cudaErrorNoKernelImageForDevice at embedding load: torch build lacks sm_61 (P40) -> Fortis falls back to CPU for bge-small (fallback works).
 - Every startup re-contacts huggingface.co for bge-small metadata even when cached -> test HF_HUB_OFFLINE=1.
 - TC-01 latency: ~5 s end-to-end (~100 tok/s est.) on P40, Llama 3.1 8B Q3, RAG on.
+- Baselines (fresh context): Llama 3.1 8B Q3 x3 = 39.8% acc / 18.8% halluc / 15.9 s; Qwen3.5 4B x2 = ~39.5% / ~20%. Model choice is not the bottleneck.
+- Root cause: corpus already has OWASP 2025, CSF 2.0 GV, ISO 27001:2022 (93), CIS v8.1 (18) but TOP_K_FRAMEWORK=4 -> enumeration questions only see 4 entries. ATT&CK corpus is v15.1 and lacks T1189/T1095.
+- Both models repeat the same errors (Credential Theft, DE.DT, RC.RC, ID.IM as new Function) -> errors driven by shared prompt/retrieval, not model.
