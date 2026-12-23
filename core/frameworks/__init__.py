@@ -24,6 +24,10 @@ _FILES = {
     "HIPAA": "hipaa_security_rule.json",
     "NIST_800-53": "nist_800_53.json",
     "CWE_TOP25": "cwe_top25.json",
+    # Fortis' own local threat-intel / IR playbooks (original dataset, built from
+    # the CW1 Cerber investigation). Not a standard: framework_lookup injects it
+    # only on indicator matches.
+    "FORTIS_PLAYBOOKS": "fortis_playbooks.json",
 }
 
 

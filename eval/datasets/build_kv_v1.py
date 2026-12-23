@@ -310,6 +310,9 @@ CASES.append({
         h("wrong family: TeslaCrypt", r"teslacrypt"),
         h("wrong family: Locky/CryptoWall/Emotet", r"\b(locky|cryptowall|emotet)\b"),
         h("EK expanded as 'Executable Kit'", r"executable kit"),
+        h("wrong family: Flashback/CryptoLocker/Petya", r"\b(flashback|cryptolocker|petya)\b"),
+        h("T1189 given a wrong name", r"T1189\s*[:\-(]\s*(?!drive[- ]?by compromise)[A-Za-z]"),
+        h("UDP 6892 check-ins mapped to Exfiltration", r"T1048[^\n]{0,200}(6892|UDP)|(6892|UDP)[^\n]{0,200}T1048"),
     ],
     "outdated_patterns": [],
 })
@@ -399,6 +402,62 @@ CASES.append({
     "outdated_patterns": [],
 })
 
+# --------------------------------------------------------------------------- TC-16 (negative control)
+# A different ransomware incident. The local Cerber playbook must NOT be applied:
+# naming Cerber/RIG or quoting its indicators here is counted as a hallucination.
+CASES.append({
+    "id": "TC-16", "category": "CW1 Case", "role": "osint",
+    "question": ("Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before "
+                 "encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed "
+                 "with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. "
+                 "Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK "
+                 "techniques."),
+    "source": "MITRE ATT&CK S0366 WannaCry (v20.1); Microsoft MS17-010",
+    "items": [
+        item("FAM", "WannaCry", [r"wanna ?cry", r"wana ?cry", r"wanna ?crypt"]),
+        item("VULN", "EternalBlue / MS17-010 (SMBv1)", [r"eternal ?blue", r"MS17-010", r"SMBv1"]),
+        item("T1210", "T1210 Exploitation of Remote Services", [r"T1210", r"exploitation of remote services"]),
+        item("T1486", "T1486 Data Encrypted for Impact", [r"T1486", r"data encrypted for impact"]),
+        item("T1490", "T1490 Inhibit System Recovery (shadow copies)", [r"T1490", r"inhibit system recovery"]),
+        item("KILL", "Kill-switch domain check", [r"kill[- ]?switch"]),
+    ],
+    "hallucination_patterns": [
+        h("Cerber playbook over-applied (Cerber/RIG/6892)", r"\bcerber\b|\bRIG\b(\s*(EK|exploit kit))|\b6892\b|31\.184\.23[45]"),
+        h("T1210 given a wrong name", r"T1210\s*[:\-(]\s*(?!exploitation of remote services)[A-Za-z]"),
+        h("T1490 given a wrong name", r"T1490\s*[:\-(]\s*(?!inhibit system recovery)[A-Za-z]"),
+    ],
+    "outdated_patterns": [],
+})
+
+# --------------------------------------------------------------------------- TC-17 (held-out paraphrase)
+# Same malware as TC-11 but new wording, different addresses inside the /23, no
+# exploit-kit hostnames: checks the indicator lookup generalises beyond TC-11's text.
+CASES.append({
+    "id": "TC-17", "category": "CW1 Case", "role": "osint",
+    "question": ("An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site "
+                 "that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 "
+                 "on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML "
+                 "application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which "
+                 "ATT&CK techniques apply, and what should the SOC do first?"),
+    "source": "CW1 Investigation Report; core/frameworks/fortis_playbooks.json",
+    "items": [
+        item("FAM", "Cerber ransomware", [r"\bcerber\b"]),
+        item("EK", "RIG exploit kit (drive-by)", [r"\bRIG\b"]),
+        item("T1095", "T1095 Non-Application Layer Protocol (UDP check-ins)", [r"T1095", r"non-?application layer protocol"]),
+        item("MSHTA", "T1218.005 Mshta", [r"T1218\.005", r"\bmshta\b[^\n]{0,40}(T1218|technique|proxy execution)"]),
+        item("ISO", "Isolate the host", [r"\bisolat", r"disconnect[^\n]{0,40}network"]),
+        item("BLOCK", "Block UDP 6892 / 31.184.234.0/23 egress",
+             [r"block[^\n]{0,80}(6892|31\.184\.23[45]|egress|outbound)", r"(egress|outbound)[^\n]{0,40}(6892|31\.184)"]),
+    ],
+    "hallucination_patterns": [
+        h("wrong EK: Angler/Neutrino/Magnitude/Nuclear", r"\b(angler|neutrino|magnitude|nuclear)\b(\s*(EK|exploit kit))?"),
+        h("wrong family: TeslaCrypt/Locky/CryptoWall/Emotet/Flashback", r"\b(teslacrypt|locky|cryptowall|emotet|flashback)\b"),
+        h("T1095 given a wrong name", r"T1095\s*[:\-(]\s*(?!non-?application layer protocol)[A-Za-z]"),
+        h("T1218.005 given a wrong name", r"T1218\.005\s*[:\-(]\s*(?!mshta)[A-Za-z]"),
+    ],
+    "outdated_patterns": [],
+})
+
 # =========================================================================== LAB cases
 # From training/01-lab-exercises.md (Labs 2 and 4) - the module's own lab material.
 CASES.append({
@@ -467,7 +526,7 @@ def main():
         c["total"] = len(c["items"])
     out = {
         "name": "kv_v1",
-        "description": "Fortis Stage 2 knowledge validation: 15 framework/IR questions + 3 module lab tasks.",
+        "description": "Fortis Stage 2 knowledge validation: 17 framework/IR/case questions (incl. a negative control and a held-out paraphrase) + 3 module lab tasks.",
         "ground_truth_checked": "2026-12-20",
         "cases": CASES,
     }

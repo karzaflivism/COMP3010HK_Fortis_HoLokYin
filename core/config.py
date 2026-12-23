@@ -105,6 +105,10 @@ class Settings:
     # quoted IDs and complete lists for enumeration questions, ahead of the
     # top-k retrieval. FORTIS_FRAMEWORK_AWARE=0 restores the original behaviour.
     framework_aware: bool = os.getenv("FORTIS_FRAMEWORK_AWARE", "1").strip().lower() not in ("0", "false", "off", "no")
+    # Local threat-intel playbooks (core/frameworks/fortis_playbooks.json):
+    # indicator-matched injection and normal retrieval. FORTIS_PLAYBOOKS=0 hides
+    # them completely (A/B evaluation baseline).
+    playbooks: bool = os.getenv("FORTIS_PLAYBOOKS", "1").strip().lower() not in ("0", "false", "off", "no")
 
     # Above this many tokens of total uploaded content, report generation
     # switches from a single flat LLM pass to a map-reduce pipeline: each

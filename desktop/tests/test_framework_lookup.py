@@ -133,3 +133,60 @@ def test_build_chat_messages_passes_original_question(monkeypatch):
     monkeypatch.setattr(config.settings, "framework_aware", True)
     msgs = rag.build_chat_messages("eng", "List the OWASP Top 10:2025", retrieval_query="owasp")
     assert "A10:2025: Mishandling of Exceptional Conditions" in msgs[-1]["content"]
+
+
+# ---- local playbooks (indicator matching) -------------------------------------
+
+def _families(q):
+    return {fam: hits for fam, hits, _ in fl.lookup(q)["playbooks"]}
+
+
+def test_playbook_injected_on_two_weak_indicators():
+    fams = _families("UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23")
+    assert fams == {"PB-CERBER": ["cidr:31.184.234.0/23", "port:6892"]}
+    out = fl.render(fl.lookup("UDP to port 6892 at 31.184.235.17"))      # IP inside the /23
+    assert "Local threat-intel playbook" in out and "PB-CERBER-05" in out and "T1095" in out
+
+
+def test_playbook_single_weak_indicator_is_not_enough():
+    assert _families("Why would a host send UDP to port 6892?") == {}
+
+
+def test_playbook_single_strong_indicator_is_enough():
+    assert "PB-CERBER" in _families("Is rew.kaghaan.com malicious?")
+    assert "PB-CERBER" in _families("Hash b95fa5beddf64653bf88456ed521a0b7226d4fb4f5e8983b85ca5d03d8621be5 seen on a host")
+
+
+def test_playbook_not_injected_for_a_different_ransomware():
+    q = ("Several Windows hosts started scanning TCP port 445 across the subnet; files renamed .WNCRY; "
+         "a 'Wana Decrypt0r' window demanded Bitcoin.")
+    assert _families(q) == {}
+
+
+def test_playbook_corpus_schema():
+    pbs = fl.corpus()["FORTIS_PLAYBOOKS"]
+    assert {e["family"] for e in pbs.values()} == {"PB-CERBER", "PB-TRIAGE"}
+    for e in pbs.values():
+        for ind in e.get("indicators", []):
+            assert ind.split(":", 1)[0] in {"cidr", "ip", "port", "domain", "sha256", "btc", "victim"}, ind
+
+
+def test_playbook_hits_deduped_from_retrieval(monkeypatch):
+    hits = [{"text": "PB-CERBER-05 retrieved copy", "metadata": {"framework": "FORTIS_PLAYBOOKS", "control_id": "PB-CERBER-05"}},
+            {"text": "PB-CERBER-04 hashes", "metadata": {"framework": "FORTIS_PLAYBOOKS", "control_id": "PB-CERBER-04"}}]
+    _patch_retrieval(monkeypatch, hits)
+    monkeypatch.setattr(config.settings, "framework_aware", True)
+    block = rag.build_context_block("eng", "q", lookup_text="UDP port 6892 to 31.184.234.10")
+    assert "PB-CERBER-05 retrieved copy" not in block      # injected entry not repeated
+    assert "PB-CERBER-04 hashes" in block                  # non-injected playbook entry may still be retrieved
+
+
+def test_playbooks_switch_off_hides_injection_and_retrieval(monkeypatch):
+    hits = [{"text": "PB-CERBER-04 hashes", "metadata": {"framework": "FORTIS_PLAYBOOKS", "control_id": "PB-CERBER-04"}},
+            {"text": "T1095 text", "metadata": {"framework": "MITRE_ATTACK", "control_id": "T1000"}}]
+    _patch_retrieval(monkeypatch, hits)
+    monkeypatch.setattr(config.settings, "framework_aware", True)
+    monkeypatch.setattr(config.settings, "playbooks", False)
+    block = rag.build_context_block("eng", "q", lookup_text="UDP port 6892 to 31.184.234.10")
+    assert "Local threat-intel playbook" not in block and "PB-CERBER" not in block
+    assert "T1095 text" in block

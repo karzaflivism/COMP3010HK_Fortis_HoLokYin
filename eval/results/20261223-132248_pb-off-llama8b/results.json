@@ -1,0 +1,422 @@
+{
+  "meta": {
+    "run_id": "20261223-132248_pb-off-llama8b",
+    "label": "pb-off-llama8b",
+    "mode": "fresh",
+    "repeat": 3,
+    "dataset": "kv_v1",
+    "dataset_path": "eval/datasets/kv_v1.json",
+    "base_url": "http://127.0.0.1:8757",
+    "started": "2026-12-23T13:22:48",
+    "git_commit": "f982d4f",
+    "gpu_before": [
+      "0, Tesla P40, 18615 MiB, 24576 MiB, 0 %",
+      "1, Tesla P40, 4369 MiB, 24576 MiB, 0 %"
+    ],
+    "active_model": "/root/.local/share/Fortis/models/Llama-3.1-8B-Instruct-Q3_K_M.gguf",
+    "hardware": {
+      "vram_gb": 24.0,
+      "ram_gb": 196.6,
+      "has_nvidia": true,
+      "offload": "unknown",
+      "offload_layers": null,
+      "backend_wheel": "cuda",
+      "can_cuda": true
+    },
+    "corpus": {
+      "OWASP_TOP10": {
+        "entries": 10,
+        "version": "OWASP Top 10:2025",
+        "seeded_sha256": "0c6fe4552352dd0a6fbb304dfa9a2a64e70c76c5a1e6f6a95066b8801617cdff"
+      },
+      "NIST_CSF": {
+        "entries": 22,
+        "version": "CSF 2.0 (Feb 2024)",
+        "seeded_sha256": "c1b52c5e1046e00534fddec650f905cf6446cfd9b424e5a72311555900302615"
+      },
+      "MITRE_ATTACK": {
+        "entries": 721,
+        "version": "ATT&CK v20.1",
+        "seeded_sha256": "7651326ac984c5dc668c996095b1dab2fd2b565673109b66643f7f810730184c"
+      },
+      "CIS_CONTROLS": {
+        "entries": 18,
+        "version": "CIS Controls v8.1 (paraphrased)",
+        "seeded_sha256": "22978bd78898c392814da52951c8673305b04d0ab7d9018f1d16a882ee02274b"
+      },
+      "ISO_27001": {
+        "entries": 93,
+        "version": "ISO/IEC 27001:2022 Annex A",
+        "seeded_sha256": "94308affc2a4249640d264ec641ea9f48a803482c6c499d10177d1ab8b38a313"
+      },
+      "CWE_TOP25": {
+        "entries": 25,
+        "version": "CWE Top 25 Most Dangerous Software Weaknesses 2023",
+        "seeded_sha256": "d67f58428c61210733c61d8646aa8cf2238076991b3954f3c49b5428d7cb21d8"
+      },
+      "NIST_800-53": {
+        "entries": 66,
+        "version": "NIST SP 800-53 Rev.5",
+        "seeded_sha256": "68d1284c0baefde71da14b85b0776e720f0e368b450940ef0434f30312325f52"
+      },
+      "GDPR": {
+        "entries": 11,
+        "version": "GDPR (EU) 2016/679",
+        "seeded_sha256": "681d47ab2e70744407ab6614d1af0b3fb3b22dcdd12e94b97eb646eb55bc3d2d"
+      },
+      "PCI_DSS": {
+        "entries": 16,
+        "version": "PCI DSS v4.0",
+        "seeded_sha256": "dd54af00d66851a98aae893886f5186274e9f5915473ff74616ca7ece6de1c48"
+      },
+      "FORTIS_PLAYBOOKS": {
+        "entries": 9,
+        "version": "Fortis local playbook v1 - CW1 investigation (case date 2016-10-14)",
+        "seeded_sha256": "347d706babc17328c91a358a4b9cd0a32f1bcf5dedc314f2f555fe4151f4553d"
+      }
+    },
+    "env": {
+      "RAG_LEVEL": null,
+      "TOP_K_FRAMEWORK": null,
+      "TOP_K_USER_DOC": null,
+      "CUDA_VISIBLE_DEVICES": null,
+      "FORTIS_N_GPU_LAYERS": null,
+      "HF_HUB_OFFLINE": null,
+      "FORTIS_FRAMEWORK_AWARE": "1",
+      "FORTIS_PLAYBOOKS": "0"
+    },
+    "notes": "",
+    "warmup_s": 22.37,
+    "finished": "2026-12-23T13:25:45",
+    "gpu_after": [
+      "0, Tesla P40, 18615 MiB, 24576 MiB, 0 %",
+      "1, Tesla P40, 9901 MiB, 24576 MiB, 0 %"
+    ]
+  },
+  "summary": {
+    "cases": 9,
+    "errors": 0,
+    "items": 54,
+    "correct": 9,
+    "accuracy": 0.16666666666666666,
+    "hallucinations": 4,
+    "hallucination_rate": 0.07407407407407407,
+    "outdated": 0,
+    "latency_mean": 17.08,
+    "latency_median": 13.18,
+    "latency_p90": 14.37,
+    "ttft_mean": 0.35,
+    "tok_per_s_mean": 49.3,
+    "by_category": {
+      "CW1 Case": {
+        "cases": 9,
+        "accuracy": 0.16666666666666666,
+        "hallucination_rate": 0.07407407407407407,
+        "latency_mean": 17.08
+      }
+    }
+  },
+  "rows": [
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-11",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "A Windows 7 host with IE11 and Flash 18.0.0.160 visited a compromised website containing a hidden iframe. It then downloaded a Flash file and an encrypted binary from another domain, began sending UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23, and displayed an HTA ransom note asking for Bitcoin. Identify the likely exploit kit and malware family, and map the stages to MITRE ATT&CK techniques.",
+      "latency_s": 10.23,
+      "ttft_s": 0.4,
+      "chars": 1936,
+      "est_tokens": 484,
+      "est_tok_per_s": 49.2,
+      "correct": 1,
+      "total": 6,
+      "accuracy": 0.1667,
+      "matched": [
+        "T1486"
+      ],
+      "missed": [
+        "EK",
+        "FAM",
+        "T1189",
+        "T1203",
+        "T1095"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "wrong EK: Neutrino/Magnitude/Nuclear"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-11_r1.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-16",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK techniques.",
+      "latency_s": 13.29,
+      "ttft_s": 0.42,
+      "chars": 2358,
+      "est_tokens": 590,
+      "est_tok_per_s": 45.8,
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333,
+      "matched": [
+        "FAM",
+        "VULN"
+      ],
+      "missed": [
+        "T1210",
+        "T1486",
+        "T1490",
+        "KILL"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-16_r1.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-17",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which ATT&CK techniques apply, and what should the SOC do first?",
+      "latency_s": 13.61,
+      "ttft_s": 0.34,
+      "chars": 2839,
+      "est_tokens": 710,
+      "est_tok_per_s": 53.5,
+      "correct": 1,
+      "total": 6,
+      "accuracy": 0.1667,
+      "matched": [
+        "ISO"
+      ],
+      "missed": [
+        "FAM",
+        "EK",
+        "T1095",
+        "MSHTA",
+        "BLOCK"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-17_r1.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-11",
+      "repeat": 2,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "A Windows 7 host with IE11 and Flash 18.0.0.160 visited a compromised website containing a hidden iframe. It then downloaded a Flash file and an encrypted binary from another domain, began sending UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23, and displayed an HTA ransom note asking for Bitcoin. Identify the likely exploit kit and malware family, and map the stages to MITRE ATT&CK techniques.",
+      "latency_s": 54.92,
+      "ttft_s": 0.27,
+      "chars": 9421,
+      "est_tokens": 2355,
+      "est_tok_per_s": 43.1,
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0,
+      "matched": [],
+      "missed": [
+        "EK",
+        "FAM",
+        "T1189",
+        "T1203",
+        "T1095",
+        "T1486"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "wrong EK: Angler"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-11_r2.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-16",
+      "repeat": 2,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK techniques.",
+      "latency_s": 14.37,
+      "ttft_s": 0.41,
+      "chars": 2796,
+      "est_tokens": 699,
+      "est_tok_per_s": 50.1,
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333,
+      "matched": [
+        "FAM",
+        "VULN"
+      ],
+      "missed": [
+        "T1210",
+        "T1486",
+        "T1490",
+        "KILL"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-16_r2.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-17",
+      "repeat": 2,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which ATT&CK techniques apply, and what should the SOC do first?",
+      "latency_s": 10.86,
+      "ttft_s": 0.3,
+      "chars": 2091,
+      "est_tokens": 523,
+      "est_tok_per_s": 49.5,
+      "correct": 1,
+      "total": 6,
+      "accuracy": 0.1667,
+      "matched": [
+        "ISO"
+      ],
+      "missed": [
+        "FAM",
+        "EK",
+        "T1095",
+        "MSHTA",
+        "BLOCK"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-17_r2.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-11",
+      "repeat": 3,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "A Windows 7 host with IE11 and Flash 18.0.0.160 visited a compromised website containing a hidden iframe. It then downloaded a Flash file and an encrypted binary from another domain, began sending UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23, and displayed an HTA ransom note asking for Bitcoin. Identify the likely exploit kit and malware family, and map the stages to MITRE ATT&CK techniques.",
+      "latency_s": 12.25,
+      "ttft_s": 0.28,
+      "chars": 2356,
+      "est_tokens": 589,
+      "est_tok_per_s": 49.2,
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0,
+      "matched": [],
+      "missed": [
+        "EK",
+        "FAM",
+        "T1189",
+        "T1203",
+        "T1095",
+        "T1486"
+      ],
+      "hallucinations": 2,
+      "hallucination_hits": [
+        "wrong EK: Angler",
+        "wrong family: TeslaCrypt"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-11_r3.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-16",
+      "repeat": 3,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK techniques.",
+      "latency_s": 13.18,
+      "ttft_s": 0.42,
+      "chars": 2527,
+      "est_tokens": 632,
+      "est_tok_per_s": 49.6,
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333,
+      "matched": [
+        "FAM",
+        "VULN"
+      ],
+      "missed": [
+        "T1210",
+        "T1486",
+        "T1490",
+        "KILL"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-16_r3.md"
+    },
+    {
+      "run_id": "20261223-132248_pb-off-llama8b",
+      "tc": "TC-17",
+      "repeat": 3,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "fresh",
+      "question": "An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which ATT&CK techniques apply, and what should the SOC do first?",
+      "latency_s": 10.99,
+      "ttft_s": 0.31,
+      "chars": 2292,
+      "est_tokens": 573,
+      "est_tok_per_s": 53.6,
+      "correct": 0,
+      "total": 6,
+      "accuracy": 0.0,
+      "matched": [],
+      "missed": [
+        "FAM",
+        "EK",
+        "T1095",
+        "MSHTA",
+        "ISO",
+        "BLOCK"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-17_r3.md"
+    }
+  ]
+}

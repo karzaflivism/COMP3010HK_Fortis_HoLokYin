@@ -54,7 +54,8 @@ def build_context_block(engagement_id: str, query: str, lookup_text: str = None)
 
         # Look IDs/lists up in the original question as well as the (possibly
         # condensed) retrieval query, so a condenser cannot drop a quoted ID.
-        found = framework_lookup.lookup(" \n".join(x for x in (lookup_text, query) if x))
+        found = framework_lookup.lookup(" \n".join(x for x in (lookup_text, query) if x),
+                                        playbooks=settings.playbooks)
         authoritative, covered = framework_lookup.render(found), found["ids"]
 
     if settings.rag_level == "basic":
@@ -83,6 +84,8 @@ def build_context_block(engagement_id: str, query: str, lookup_text: str = None)
     else:
         parts.append("=== No uploaded documents matched this query ===")
 
+    if not settings.playbooks:
+        framework_hits = [h for h in framework_hits if h["metadata"].get("framework") != "FORTIS_PLAYBOOKS"]
     if covered:
         framework_hits = [
             h for h in framework_hits

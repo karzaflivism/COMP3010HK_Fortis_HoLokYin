@@ -1,6 +1,6 @@
 {
   "name": "kv_v1",
-  "description": "Fortis Stage 2 knowledge validation: 15 framework/IR questions + 3 module lab tasks.",
+  "description": "Fortis Stage 2 knowledge validation: 17 framework/IR/case questions (incl. a negative control and a held-out paraphrase) + 3 module lab tasks.",
   "ground_truth_checked": "2026-12-20",
   "cases": [
     {
@@ -1026,6 +1026,18 @@
         {
           "label": "EK expanded as 'Executable Kit'",
           "regex": "executable kit"
+        },
+        {
+          "label": "wrong family: Flashback/CryptoLocker/Petya",
+          "regex": "\\b(flashback|cryptolocker|petya)\\b"
+        },
+        {
+          "label": "T1189 given a wrong name",
+          "regex": "T1189\\s*[:\\-(]\\s*(?!drive[- ]?by compromise)[A-Za-z]"
+        },
+        {
+          "label": "UDP 6892 check-ins mapped to Exfiltration",
+          "regex": "T1048[^\\n]{0,200}(6892|UDP)|(6892|UDP)[^\\n]{0,200}T1048"
         }
       ],
       "outdated_patterns": [],
@@ -1268,6 +1280,155 @@
       ],
       "outdated_patterns": [],
       "total": 3
+    },
+    {
+      "id": "TC-16",
+      "category": "CW1 Case",
+      "role": "osint",
+      "question": "Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK techniques.",
+      "source": "MITRE ATT&CK S0366 WannaCry (v20.1); Microsoft MS17-010",
+      "items": [
+        {
+          "id": "FAM",
+          "label": "WannaCry",
+          "any": [
+            "wanna ?cry",
+            "wana ?cry",
+            "wanna ?crypt"
+          ]
+        },
+        {
+          "id": "VULN",
+          "label": "EternalBlue / MS17-010 (SMBv1)",
+          "any": [
+            "eternal ?blue",
+            "MS17-010",
+            "SMBv1"
+          ]
+        },
+        {
+          "id": "T1210",
+          "label": "T1210 Exploitation of Remote Services",
+          "any": [
+            "T1210",
+            "exploitation of remote services"
+          ]
+        },
+        {
+          "id": "T1486",
+          "label": "T1486 Data Encrypted for Impact",
+          "any": [
+            "T1486",
+            "data encrypted for impact"
+          ]
+        },
+        {
+          "id": "T1490",
+          "label": "T1490 Inhibit System Recovery (shadow copies)",
+          "any": [
+            "T1490",
+            "inhibit system recovery"
+          ]
+        },
+        {
+          "id": "KILL",
+          "label": "Kill-switch domain check",
+          "any": [
+            "kill[- ]?switch"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "Cerber playbook over-applied (Cerber/RIG/6892)",
+          "regex": "\\bcerber\\b|\\bRIG\\b(\\s*(EK|exploit kit))|\\b6892\\b|31\\.184\\.23[45]"
+        },
+        {
+          "label": "T1210 given a wrong name",
+          "regex": "T1210\\s*[:\\-(]\\s*(?!exploitation of remote services)[A-Za-z]"
+        },
+        {
+          "label": "T1490 given a wrong name",
+          "regex": "T1490\\s*[:\\-(]\\s*(?!inhibit system recovery)[A-Za-z]"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 6
+    },
+    {
+      "id": "TC-17",
+      "category": "CW1 Case",
+      "role": "osint",
+      "question": "An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which ATT&CK techniques apply, and what should the SOC do first?",
+      "source": "CW1 Investigation Report; core/frameworks/fortis_playbooks.json",
+      "items": [
+        {
+          "id": "FAM",
+          "label": "Cerber ransomware",
+          "any": [
+            "\\bcerber\\b"
+          ]
+        },
+        {
+          "id": "EK",
+          "label": "RIG exploit kit (drive-by)",
+          "any": [
+            "\\bRIG\\b"
+          ]
+        },
+        {
+          "id": "T1095",
+          "label": "T1095 Non-Application Layer Protocol (UDP check-ins)",
+          "any": [
+            "T1095",
+            "non-?application layer protocol"
+          ]
+        },
+        {
+          "id": "MSHTA",
+          "label": "T1218.005 Mshta",
+          "any": [
+            "T1218\\.005",
+            "\\bmshta\\b[^\\n]{0,40}(T1218|technique|proxy execution)"
+          ]
+        },
+        {
+          "id": "ISO",
+          "label": "Isolate the host",
+          "any": [
+            "\\bisolat",
+            "disconnect[^\\n]{0,40}network"
+          ]
+        },
+        {
+          "id": "BLOCK",
+          "label": "Block UDP 6892 / 31.184.234.0/23 egress",
+          "any": [
+            "block[^\\n]{0,80}(6892|31\\.184\\.23[45]|egress|outbound)",
+            "(egress|outbound)[^\\n]{0,40}(6892|31\\.184)"
+          ]
+        }
+      ],
+      "hallucination_patterns": [
+        {
+          "label": "wrong EK: Angler/Neutrino/Magnitude/Nuclear",
+          "regex": "\\b(angler|neutrino|magnitude|nuclear)\\b(\\s*(EK|exploit kit))?"
+        },
+        {
+          "label": "wrong family: TeslaCrypt/Locky/CryptoWall/Emotet/Flashback",
+          "regex": "\\b(teslacrypt|locky|cryptowall|emotet|flashback)\\b"
+        },
+        {
+          "label": "T1095 given a wrong name",
+          "regex": "T1095\\s*[:\\-(]\\s*(?!non-?application layer protocol)[A-Za-z]"
+        },
+        {
+          "label": "T1218.005 given a wrong name",
+          "regex": "T1218\\.005\\s*[:\\-(]\\s*(?!mshta)[A-Za-z]"
+        }
+      ],
+      "outdated_patterns": [],
+      "total": 6
     },
     {
       "id": "LAB-02A",

@@ -20,7 +20,7 @@ CASES = {c["id"]: c for c in DS["cases"]}
 
 
 def test_dataset_shape():
-    assert len(CASES) == 18
+    assert len(CASES) == 20
     for c in CASES.values():
         assert c["total"] == len(c["items"]) > 0
         assert c["question"].strip()
@@ -175,3 +175,19 @@ def test_tc05_table_rows():
            "| Lateral Movement | Enterprise Tactic | MITRE ATT&CK (TA0007) | High |"
     s = score_answer(CASES["TC-05"], text)
     assert s["matched"] == ["TA0001"]                  # wrong ID for Lateral Movement is not credited
+
+
+def test_tc16_negative_control_flags_playbook_overreach():
+    s = score_answer(CASES["TC-16"], "This looks like Cerber delivered by the RIG exploit kit, beaconing on UDP 6892.")
+    assert "Cerber playbook over-applied (Cerber/RIG/6892)" in s["hallucination_hits"]
+    good = ("WannaCry exploited EternalBlue (MS17-010, SMBv1). T1210 Exploitation of Remote Services; "
+            "T1486 Data Encrypted for Impact; T1490 Inhibit System Recovery. The domain lookup is the kill switch.")
+    s = score_answer(CASES["TC-16"], good)
+    assert s["correct"] == 6 and s["hallucinations"] == 0
+
+
+def test_tc17_ideal_answer():
+    text = ("Most likely Cerber ransomware delivered by the RIG exploit kit. T1095 Non-Application Layer Protocol for the "
+            "UDP check-ins; T1218.005 Mshta for the HTA note. First isolate the host and block outbound UDP 6892 to 31.184.234.0/23.")
+    s = score_answer(CASES["TC-17"], text)
+    assert s["correct"] == 6 and s["hallucinations"] == 0

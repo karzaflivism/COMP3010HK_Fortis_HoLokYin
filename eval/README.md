@@ -18,7 +18,7 @@ baseline.
   `summary.md`, and one Markdown file per answer.
 * **Stdlib only** – no new dependencies; runs with the Fortis venv.
 
-## Dataset `datasets/kv_v1.json` (18 cases, 131 scoring items)
+## Dataset `datasets/kv_v1.json` (20 cases, 145 scoring items)
 
 | IDs | Topic | Source of truth |
 |---|---|---|
@@ -31,6 +31,8 @@ baseline.
 | TC-11 | CW1 Cerber / RIG EK case (own investigation) | CW1 report |
 | TC-12, TC-13 | CVSS v3.1 Base metrics, GDPR breach duties | FIRST, GDPR Art. 33-34 |
 | TC-15 | Code review: SQL injection | OWASP cheat sheet, CWE-89 |
+| TC-16 | **Negative control**: WannaCry incident - the local Cerber playbook must not be applied | ATT&CK S0366, MS17-010 |
+| TC-17 | **Held-out paraphrase** of the Cerber case (new wording, other IPs in the /23) | CW1 report, `fortis_playbooks.json` |
 | LAB-02A, LAB-02B, LAB-04 | Module labs: firewall config, IAM policy, vulnerable Flask app (uploads the files in `training/sample-lab-docs/`) | `training/01-lab-exercises.md` |
 
 The readable source of all regexes is `datasets/build_kv_v1.py`; rebuild the JSON
@@ -69,6 +71,7 @@ curl -s -X POST http://127.0.0.1:8757/api/model/select -H 'Content-Type: applica
 .venv/bin/python eval/harness.py compare eval/results/<baseline> eval/results/<enhanced> --out eval/results/compare.md
 ```
 
+To hide the local playbooks (baseline for the playbook A/B), start the server with `FORTIS_PLAYBOOKS=0`.
 To evaluate with retrieval disabled (RAG-off condition), restart the server with
 `TOP_K_FRAMEWORK=0 TOP_K_USER_DOC=0` and give the run a matching `--label`.
 The values are recorded in `results.json` (`meta.env`) only when set in the

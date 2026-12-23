@@ -41,6 +41,7 @@ _FILES = OrderedDict([
     ("NIST_800-53", "nist_800_53.json"),
     ("GDPR", "gdpr.json"),
     ("PCI_DSS", "pci_dss.json"),
+    ("FORTIS_PLAYBOOKS", "fortis_playbooks.json"),
 ])
 
 CSF_FUNCTIONS = OrderedDict([("GV", "Govern"), ("ID", "Identify"), ("PR", "Protect"),
@@ -200,8 +201,86 @@ def _enumerations(text: str) -> List[Tuple[str, str, List[str]]]:
     return [(fw, h, rows[:MAX_ENUM_LINES]) for fw, h, rows in out]
 
 
+# ----------------------------------------------------------------------------- playbook indicators
+# Local threat-intel playbooks (core/frameworks/fortis_playbooks.json) carry typed
+# indicators. A playbook family is injected only when the question shares at least
+# MIN_WEAK_MATCHES weak indicators (port, CIDR membership) or one strong indicator
+# (exact domain, IP, hash, Bitcoin address, victim ID) - so a different incident
+# that merely mentions "ransomware" does not pull in the Cerber case.
+MIN_WEAK_MATCHES = 2
+_STRONG = {"domain", "ip", "sha256", "btc", "victim"}
+
+_RX_IP = re.compile(r"\b((?:\d{1,3}\.){3}\d{1,3})(?:/(\d{1,2}))?\b")
+_RX_PORT = re.compile(r"\b(?:port|udp|tcp)s?\s*(?:/|:|number)?\s*(\d{2,5})\b|:(\d{2,5})\b", re.I)
+_RX_DOMAIN = re.compile(r"\b((?:[a-z0-9-]+\.)+[a-z]{2,10})\b", re.I)
+_RX_SHA256 = re.compile(r"\b([a-f0-9]{64})\b", re.I)
+_RX_BTC = re.compile(r"\b([13][a-km-zA-HJ-NP-Z1-9]{25,34})\b")
+_RX_VICTIM = re.compile(r"\b([0-9A-F]{4}(?:-[0-9A-F]{4}){3,4})\b")
+
+
+def _question_indicators(text: str) -> Dict[str, set]:
+    import ipaddress
+
+    found = {"ip": set(), "net": set(), "port": set(), "domain": set(), "sha256": set(), "btc": set(), "victim": set()}
+    for m in _RX_IP.finditer(text):
+        try:
+            if m.group(2):
+                found["net"].add(ipaddress.ip_network(f"{m.group(1)}/{m.group(2)}", strict=False))
+            else:
+                found["ip"].add(ipaddress.ip_address(m.group(1)))
+        except ValueError:
+            pass
+    for m in _RX_PORT.finditer(text):
+        found["port"].add(int(m.group(1) or m.group(2)))
+    for m in _RX_DOMAIN.finditer(text):
+        d = m.group(1).lower()
+        if not re.fullmatch(r"[\d.]+", d):
+            found["domain"].add(d)
+    found["sha256"] = {m.lower() for m in _RX_SHA256.findall(text)}
+    found["btc"] = set(_RX_BTC.findall(text))
+    found["victim"] = {m.upper() for m in _RX_VICTIM.findall(text)}
+    return found
+
+
+def _match_playbooks(text: str) -> List[Tuple[str, List[str], List[dict]]]:
+    """Return [(family, matched_indicators, entries_to_inject)]."""
+    import ipaddress
+
+    pbs = corpus().get("FORTIS_PLAYBOOKS")
+    if not pbs or not text:
+        return []
+    q = _question_indicators(text)
+    families: "OrderedDict[str, dict]" = OrderedDict()
+    for e in pbs.values():
+        fam = families.setdefault(e.get("family") or e["id"], {"entries": [], "hits": OrderedDict()})
+        fam["entries"].append(e)
+        for ind in e.get("indicators", []):
+            kind, _, val = ind.partition(":")
+            hit = False
+            if kind == "cidr":
+                net = ipaddress.ip_network(val, strict=False)
+                hit = any(ip in net for ip in q["ip"]) or any(n.overlaps(net) for n in q["net"])
+            elif kind == "ip":
+                hit = ipaddress.ip_address(val) in q["ip"]
+            elif kind == "port":
+                hit = int(val) in q["port"]
+            elif kind == "domain":
+                hit = val.lower() in q["domain"]
+            elif kind in ("sha256", "btc", "victim"):
+                hit = (val.lower() if kind == "sha256" else val) in q[kind]
+            if hit:
+                fam["hits"][ind] = kind in _STRONG
+    out = []
+    for fam_id, fam in families.items():
+        hits = fam["hits"]
+        if any(hits.values()) or len(hits) >= MIN_WEAK_MATCHES:
+            inject = [e for e in fam["entries"] if e.get("inject")]
+            out.append((fam_id, list(hits), inject))
+    return out
+
+
 # ----------------------------------------------------------------------------- public API
-def lookup(text: str) -> Dict:
+def lookup(text: str, playbooks: bool = True) -> Dict:
     """Analyse a question. Returns {"exact": [entry...], "unknown": [(fw,id)...],
     "lists": [(fw, heading, lines)...], "ids": set of 'FW::ID' already covered}."""
     c = corpus()
@@ -214,12 +293,17 @@ def lookup(text: str) -> Dict:
                 covered.add(f"{fw}::{i}")
         elif fw in c:
             unknown.append((fw, i))
-    return {"exact": exact, "unknown": unknown, "lists": _enumerations(text or ""), "ids": covered}
+    playbooks = _match_playbooks(text or "") if playbooks else []
+    for fam, _, entries in playbooks:
+        covered.update(f"FORTIS_PLAYBOOKS::{e['id']}" for e in entries)
+    return {"exact": exact, "unknown": unknown, "lists": _enumerations(text or ""), "ids": covered,
+            "playbooks": playbooks}
 
 
 def render(result: Dict) -> str:
     """Render a lookup result as a prompt block ('' when nothing matched)."""
-    if not (result["exact"] or result["unknown"] or result["lists"]):
+    playbooks = result.get("playbooks") or []
+    if not (result["exact"] or result["unknown"] or result["lists"] or playbooks):
         return ""
     parts = ["=== Authoritative reference (exact matches from Fortis' local framework data) ===",
              "Use these IDs, names, counts and orderings exactly. Do not add, rename or renumber "
@@ -236,4 +320,10 @@ def render(result: Dict) -> str:
     for fw, heading, lines in result["lists"]:
         parts.append(f"[{fw}] {heading}:")
         parts.extend(f"  - {ln}" for ln in lines)
+    for fam, hits, entries in playbooks:
+        parts.append(f"[FORTIS_PLAYBOOKS {fam}] Local threat-intel playbook from a previous investigation. "
+                     f"Indicators in this question that match it: {', '.join(hits)}. Base conclusions only on "
+                     f"observations that match; say which observations the playbook does not cover.")
+        for e in entries:
+            parts.append(f"  [{e['id']} - {e.get('title', '')}] {e.get('text', '')}")
     return "\n".join(parts)
