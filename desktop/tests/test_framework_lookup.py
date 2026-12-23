@@ -23,12 +23,20 @@ def test_gdpr_articles_only_with_gdpr_context():
 
 
 def test_exact_and_unknown_ids():
-    r = fl.lookup("Give the technique name and tactic for T1189, T1203, T1095 and T1486.")
-    assert [e["id"] for _, e in r["exact"]] == ["T1203", "T1486"]
-    assert ("MITRE_ATTACK", "T1189") in r["unknown"] and ("MITRE_ATTACK", "T1095") in r["unknown"]
+    r = fl.lookup("Give the technique name and tactic for T1189, T1203, T1095, T1486 and T9999.")
+    assert [e["id"] for _, e in r["exact"]] == ["T1189", "T1203", "T1095", "T1486"]
+    assert r["unknown"] == [("MITRE_ATTACK", "T9999")]
     out = fl.render(r)
-    assert "T1189] NOT FOUND" in out
+    assert "T9999] NOT FOUND" in out
+    assert "Drive-by Compromise" in out and "Tactic: TA0001 Initial Access" in out
     assert "Exploitation for Client Execution" in out and "Tactic: TA0002 Execution" in out
+    assert out.count("Tactic: TA0002 Execution") == 1     # not duplicated by render()
+
+
+def test_subtechnique_lookup():
+    r = fl.lookup("What is T1059.001?")
+    assert [e["id"] for _, e in r["exact"]] == ["T1059.001"]
+    assert r["exact"][0][1]["title"] == "PowerShell"
 
 
 def test_nonexistent_owasp_id_is_flagged():
@@ -71,8 +79,10 @@ def test_cis_controls_and_attack_tactics():
     rows = next(v for k, v in cis.items() if "18 Controls" in k)
     assert rows[0] == "Control 1: Inventory and Control of Enterprise Assets"
     tac = _lists("List the MITRE ATT&CK Enterprise tactics in order.")
-    rows = next(iter(tac.values()))
+    head, rows = next(iter(tac.items()))
     assert rows[0].startswith("TA0043") and all(r.startswith("TA") for r in rows)
+    assert len(rows) == 15 and "TA0005: Stealth" in rows and "TA0112: Defense Impairment" in rows
+    assert "may be incomplete" not in head
 
 
 def test_no_injection_for_unrelated_questions():

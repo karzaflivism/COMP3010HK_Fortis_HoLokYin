@@ -36,6 +36,8 @@ class MockFortis(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/model/status":
             return self._json({"active_model": "/models/mock-8b-Q3_K_M.gguf", "hardware": {"gpu": "mock"}})
+        if self.path == "/api/frameworks/status":
+            return self._json({"MITRE_ATTACK": {"entries": 721, "version": "ATT&CK v20.1", "seeded_sha256": "x"}})
         self._json({"detail": "nf"}, 404)
 
     def do_DELETE(self):
@@ -162,3 +164,19 @@ def test_no_warmup_flag(tmp_path):
     harness.main(["run", "--base-url", url, "--ids", "TC-03", "--no-warmup", "--out", str(tmp_path)])
     srv.shutdown()
     assert len(STATE["chats"]) == 1
+
+
+def test_expect_corpus_guard(tmp_path):
+    import pytest
+    _reset()
+    srv = _serve()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    with pytest.raises(SystemExit) as e:
+        harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-corpus", "v21", "--out", str(tmp_path)])
+    assert "Restart Fortis" in str(e.value)
+    harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-corpus", "ATT&CK v20.1", "--out", str(tmp_path)])
+    srv.shutdown()
+    run = _latest_run(tmp_path)
+    meta = json.load(open(os.path.join(run, "results.json")))["meta"]
+    assert meta["corpus"]["MITRE_ATTACK"]["version"] == "ATT&CK v20.1"
+    assert "ATT&CK v20.1" in open(os.path.join(run, "summary.md")).read()

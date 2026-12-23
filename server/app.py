@@ -51,6 +51,22 @@ async def command(req: CommandRequest):
 
 # ---- model management ---------------------------------------------------------
 
+@api.get("/frameworks/status")
+async def frameworks_status():
+    """What reference data the RUNNING process uses: entries and version per
+    framework as loaded by framework_lookup, plus the corpus fingerprint that
+    was last seeded into the vector store. Lets the eval harness verify that a
+    corpus update is actually live before measuring it."""
+    from core import framework_lookup
+    from core.frameworks import _load_state
+
+    seeded = _load_state()
+    return {
+        fw: {"entries": len(entries), "version": framework_lookup._version(fw), "seeded_sha256": seeded.get(fw)}
+        for fw, entries in framework_lookup.corpus().items()
+    }
+
+
 @api.get("/model/status")
 async def model_status():
     hw = detect()

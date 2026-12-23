@@ -174,8 +174,9 @@ def _enumerations(text: str) -> List[Tuple[str, str, List[str]]]:
 
     if re.search(r"att&?ck|mitre", t) and "tactic" in t and "MITRE_ATTACK" in c:
         rows = [f"{i}: {_name(e)}" for i, e in c["MITRE_ATTACK"].items() if i.startswith("TA")]
-        out.append(("MITRE_ATTACK", f"Enterprise tactics present in the local reference ({_version('MITRE_ATTACK')}, "
-                                    f"{len(rows)} entries - this subset may be incomplete or outdated; say so)", rows))
+        caveat = "" if len(rows) >= 14 else " - this subset may be incomplete or outdated; say so"
+        out.append(("MITRE_ATTACK", f"Enterprise tactics in the local reference ({_version('MITRE_ATTACK')}, "
+                                    f"{len(rows)} tactics, in matrix order{caveat})", rows))
 
     if re.search(r"\bcis\b", t) and re.search(r"control", t) and "benchmark" not in t and "CIS_CONTROLS" in c:
         rows = [f"Control {i.split('-')[1]}: {_name(e)}" for i, e in c["CIS_CONTROLS"].items()]
@@ -227,7 +228,7 @@ def render(result: Dict) -> str:
     for fw, e in result["exact"]:
         ver = f" ({e['version']})" if e.get("version") else ""
         title = f" - {_name(e)}" if _name(e) else ""
-        tactic = f" Tactic: {e['tactic']}." if e.get("tactic") else ""
+        tactic = f" Tactic: {e['tactic']}." if e.get("tactic") and "Tactic:" not in e.get("text", "") else ""
         parts.append(f"[{fw} {e['id']}{title}{ver}] {e.get('text', '')}{tactic}")
     for fw, i in result["unknown"]:
         ver = _version(fw)

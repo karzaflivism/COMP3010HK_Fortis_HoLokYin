@@ -85,6 +85,13 @@ def seed_framework_chunks(framework: str, chunks: List[Dict[str, str]], force: b
     bm25_index.mark_dirty(FRAMEWORKS_COLLECTION)
 
 
+def framework_has_verbatim(framework: str) -> bool:
+    """True when a user-loaded official text (load_verbatim_framework_document)
+    is the current source for `framework`; re-seeding must not overwrite it."""
+    got = _frameworks.get(where={"$and": [{"framework": framework}, {"source_type": "verbatim_official"}]})
+    return bool(got["ids"])
+
+
 def load_verbatim_framework_document(framework: str, source_name: str, chunks: List[str]) -> int:
     """Ingests a user-supplied official standard document (e.g. the literal
     NIST/OWASP/CIS PDF, parsed and chunked the same way as an uploaded client

@@ -84,6 +84,12 @@ class Fortis:
         except Exception as e:  # older builds / no model API
             return {"error": str(e)}
 
+    def frameworks_status(self):
+        try:
+            return self.request("GET", "/api/frameworks/status")
+        except Exception as e:  # builds without the endpoint
+            return {"error": str(e)}
+
     def create_engagement(self, client: str, name: str, notes: str = ""):
         return self.request("POST", "/engagements", {"client_name": client, "engagement_name": name, "notes": notes})
 
@@ -181,6 +187,13 @@ def cmd_run(a):
     if not status.get("error") and not active:
         print("WARNING: no model selected - Fortis is in stub mode; answers will be placeholders.", file=sys.stderr)
     print(f"Active model: {active or '(none / stub)'}")
+    corpus = api.frameworks_status()
+    versions = sorted({v.get("version", "") for v in corpus.values() if isinstance(v, dict)} - {""})
+    if versions:
+        print(f"Live corpus: {', '.join(versions)}")
+    if a.expect_corpus and not any(a.expect_corpus.lower() in v.lower() for v in versions):
+        sys.exit(f"ABORT: the running server's corpus does not include '{a.expect_corpus}' "
+                 f"(live: {', '.join(versions) or 'unknown'}). Restart Fortis after updating core/frameworks/.")
     if a.expect_model and a.expect_model.lower() not in active.lower():
         sys.exit(f"ABORT: active model '{active or 'none'}' does not contain '{a.expect_model}'. "
                  f"Select the right model first (UI: Model dialog, or POST /api/model/select).")
@@ -196,6 +209,7 @@ def cmd_run(a):
         "base_url": a.base_url, "started": _dt.datetime.now().isoformat(timespec="seconds"),
         "git_commit": git_commit(), "gpu_before": gpu_snapshot(),
         "active_model": status.get("active_model"), "hardware": status.get("hardware"),
+        "corpus": corpus,
         "env": {k: os.environ.get(k) for k in ("RAG_LEVEL", "TOP_K_FRAMEWORK", "TOP_K_USER_DOC",
                                                "CUDA_VISIBLE_DEVICES", "FORTIS_N_GPU_LAYERS", "HF_HUB_OFFLINE",
                                                "FORTIS_FRAMEWORK_AWARE")},
@@ -356,6 +370,7 @@ def summary_markdown(meta, s, rows):
          f"- Model: `{model}` | commit: `{meta.get('git_commit') or '-'}`",
          f"- Started {meta.get('started')} - finished {meta.get('finished')}",
          f"- GPU: {'; '.join(meta.get('gpu_before') or []) or '-'}",
+         f"- Corpus: {', '.join(sorted({v.get('version', '') for v in (meta.get('corpus') or {}).values() if isinstance(v, dict)} - {''})) or '-'}",
          f"- Env: {json.dumps({k: v for k, v in (meta.get('env') or {}).items() if v})}",
          "", "## Headline", "",
          "| Metric | Value |", "|---|---|",
@@ -469,6 +484,8 @@ def main(argv=None):
     r.add_argument("--timeout", type=float, default=600, help="per-request timeout in seconds")
     r.add_argument("--keep", action="store_true", help="keep the evaluation engagements in Fortis")
     r.add_argument("--notes", default="", help="free text stored with the run (e.g. what changed)")
+    r.add_argument("--expect-corpus", default="",
+                   help="abort unless the running server's corpus versions include this text, e.g. 'ATT&CK v20.1'")
     r.add_argument("--no-warmup", dest="warmup", action="store_false",
                    help="skip the untimed warm-up request that loads the model before the first case")
     r.add_argument("--expect-model", default="", help="abort unless the active model file name contains this text, e.g. llama")
