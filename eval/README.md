@@ -47,8 +47,13 @@ CUDA_VISIBLE_DEVICES=1 FORTIS_N_GPU_LAYERS=999 .venv/bin/python -m server.app --
 In a second terminal, from the repository root:
 
 ```bash
-# full baseline, fresh context per question
-.venv/bin/python eval/harness.py run --label baseline-llama8b --notes "Llama 3.1 8B Q3, P40, RAG standard"
+# check which model Fortis will use (the selection is global and persists across restarts)
+curl -s http://127.0.0.1:8757/api/model/status | python3 -c "import sys,json; print(json.load(sys.stdin)['active_model'])"
+# switch model without the UI (tier ids: 4b, 8b-llama, 7b-coder, ...)
+curl -s -X POST http://127.0.0.1:8757/api/model/select -H 'Content-Type: application/json' -d '{"tier":"8b-llama"}'
+
+# full baseline, fresh context per question; --expect-model aborts if the wrong model is active
+.venv/bin/python eval/harness.py run --label baseline-llama8b --expect-model llama --notes "Llama 3.1 8B Q3, P40, RAG standard"
 
 # reproduce the UI's shared-chat contamination
 .venv/bin/python eval/harness.py run --label shared-llama8b --mode shared --skip-labs

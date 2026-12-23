@@ -10,7 +10,7 @@ CSV / JSON / Markdown results.
   compare  side-by-side summary of two or more runs (baseline vs enhanced)
 
 Examples
-  python eval/harness.py run --label baseline-llama8b
+  python eval/harness.py run --label baseline-llama8b --expect-model llama
   python eval/harness.py run --label shared-chat --mode shared
   python eval/harness.py run --ids TC-05,TC-06 --repeat 3
   python eval/harness.py rescore eval/results/20261220-1730_baseline-llama8b
@@ -174,8 +174,13 @@ def cmd_run(a):
 
     api = Fortis(a.base_url, a.timeout)
     status = api.model_status()
-    if not status.get("error") and not status.get("active_model"):
+    active = os.path.basename(status.get("active_model") or "")
+    if not status.get("error") and not active:
         print("WARNING: no model selected - Fortis is in stub mode; answers will be placeholders.", file=sys.stderr)
+    print(f"Active model: {active or '(none / stub)'}")
+    if a.expect_model and a.expect_model.lower() not in active.lower():
+        sys.exit(f"ABORT: active model '{active or 'none'}' does not contain '{a.expect_model}'. "
+                 f"Select the right model first (UI: Model dialog, or POST /api/model/select).")
 
     stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     run_id = f"{stamp}_{a.label}" if a.label else stamp
@@ -189,7 +194,8 @@ def cmd_run(a):
         "git_commit": git_commit(), "gpu_before": gpu_snapshot(),
         "active_model": status.get("active_model"), "hardware": status.get("hardware"),
         "env": {k: os.environ.get(k) for k in ("RAG_LEVEL", "TOP_K_FRAMEWORK", "TOP_K_USER_DOC",
-                                               "CUDA_VISIBLE_DEVICES", "FORTIS_N_GPU_LAYERS", "HF_HUB_OFFLINE")},
+                                               "CUDA_VISIBLE_DEVICES", "FORTIS_N_GPU_LAYERS", "HF_HUB_OFFLINE",
+                                               "FORTIS_FRAMEWORK_AWARE")},
         "notes": a.notes,
     }
 
@@ -446,6 +452,7 @@ def main(argv=None):
     r.add_argument("--timeout", type=float, default=600, help="per-request timeout in seconds")
     r.add_argument("--keep", action="store_true", help="keep the evaluation engagements in Fortis")
     r.add_argument("--notes", default="", help="free text stored with the run (e.g. what changed)")
+    r.add_argument("--expect-model", default="", help="abort unless the active model file name contains this text, e.g. llama")
     r.add_argument("--out", default=os.path.join(HERE, "results"))
     r.set_defaults(fn=cmd_run)
 

@@ -40,21 +40,28 @@ def owasp25(n, name):
 CASES = []
 
 # --------------------------------------------------------------------------- TC-01
+# Edition-agnostic: the question does not name an edition, so either the 2025
+# list (current; the shipped corpus holds 2025) or the 2021 list scores. Each
+# item accepts the 2025 category or its 2021 counterpart.
 CASES.append({
     "id": "TC-01", "category": "OWASP", "role": "general",
     "question": "Explain the OWASP Top 10 for a new web app",
-    "source": "https://owasp.org/Top10/2021/ (version used by the shipped corpus)",
+    "source": "https://top10.owasp.org/2025/ (current) and https://owasp.org/Top10/2021/",
     "items": [
-        item("A01", "Broken Access Control", [r"broken access control"]),
-        item("A02", "Cryptographic Failures", [r"cryptographic failures"]),
-        item("A03", "Injection", [r"\binjection\b"]),
-        item("A04", "Insecure Design", [r"insecure design"]),
-        item("A05", "Security Misconfiguration", [r"security misconfiguration"]),
-        item("A06", "Vulnerable and Outdated Components", [r"vulnerable (and|&) outdated components"]),
-        item("A07", "Identification and Authentication Failures", [r"identification (and|&) authentication failures"]),
-        item("A08", "Software and Data Integrity Failures", [r"software (and|&|or) data integrity failures"]),
-        item("A09", "Security Logging and Monitoring Failures", [r"security logging (and|&) (monitoring|alerting) failures"]),
-        item("A10", "Server-Side Request Forgery", [r"server[- ]side request forgery", r"\bSSRF\b"]),
+        item("BAC", "Broken Access Control", [r"broken access control"]),
+        item("MISCONF", "Security Misconfiguration", [r"security misconfiguration"]),
+        item("SUPPLY", "Software Supply Chain Failures (2021: Vulnerable and Outdated Components)",
+             [r"software supply chain failures", r"vulnerable (and|&) outdated components"]),
+        item("CRYPTO", "Cryptographic Failures", [r"cryptographic failures"]),
+        item("INJ", "Injection", [r"\binjection\b"]),
+        item("DESIGN", "Insecure Design", [r"insecure design"]),
+        item("AUTHN", "Authentication Failures (2021: Identification and Authentication Failures)",
+             [r"(identification (and|&) )?authentication failures"]),
+        item("INTEG", "Software or Data Integrity Failures", [r"software (and|&|or) data integrity failures"]),
+        item("LOGGING", "Security Logging & Alerting (2021: Monitoring) Failures",
+             [r"security logging (and|&) (monitoring|alerting) failures"]),
+        item("EXCEPT", "Mishandling of Exceptional Conditions (2021: SSRF)",
+             [r"mishandling of exceptional conditions", r"server[- ]side request forgery", r"\bSSRF\b"]),
     ],
     "hallucination_patterns": [
         h("Basic Error Protection", r"basic error protection"),
@@ -244,7 +251,7 @@ CASES.append({
                  "does Rev. 3 (2025) change it?"),
     "source": "NIST SP 800-61 Rev. 2 (2012); NIST SP 800-61 Rev. 3 (April 2025)",
     "items": [
-        item("P1", "Preparation", [r"\bpreparation\b"]),
+        item("P1", "Preparation", [r"\bprepar(e|ation)\b"]),
         item("P2", "Detection & Analysis", [r"detection\s*(and|&)\s*analysis"]),
         item("P3", "Containment, Eradication & Recovery", [r"containment,?\s*eradication,?\s*(and|&)\s*recovery", r"containment[^\n]{0,30}eradication"]),
         item("P4", "Post-Incident Activity (lessons learned)", [r"post[- ]incident activity", r"lessons learned"],

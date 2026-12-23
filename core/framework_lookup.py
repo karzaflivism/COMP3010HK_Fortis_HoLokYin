@@ -1,0 +1,238 @@
+"""Framework-aware lookup: deterministic retrieval for ID and enumeration questions.
+
+Problem (measured with eval/harness.py, Dec 2026): the semantic/BM25 retriever
+returns only TOP_K_FRAMEWORK (=4) chunks. Questions such as "list the OWASP
+Top 10:2025" or "what are the Categories of the Govern Function?" need the
+*complete* list, and questions that quote an ID ("T1203", "GV.OC", "CWE-89")
+need *that exact* entry. With only 4 loosely related chunks the model fills the
+gaps from memory and invents names and IDs - even though the shipped corpus
+(core/frameworks/*.json) already contains the right data.
+
+This module reads the same JSON corpus and adds, before the normal retrieval
+results:
+  1. Exact entries for every framework ID quoted in the question.
+  2. IDs that look valid but are NOT in the local corpus, so the model is told
+     to say they could not be verified instead of guessing a name.
+  3. The complete list when the question asks to enumerate a framework
+     (OWASP Top 10, CSF Functions/Categories, ATT&CK tactics, CIS Controls,
+     ISO 27001 Annex A themes, CWE Top 25).
+
+It is pure Python (no embeddings, no LLM call) and can be switched off with
+FORTIS_FRAMEWORK_AWARE=0 for A/B evaluation.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from collections import OrderedDict
+from functools import lru_cache
+from typing import Dict, List, Optional, Tuple
+
+_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frameworks")
+
+_FILES = OrderedDict([
+    ("OWASP_TOP10", "owasp_top10.json"),
+    ("NIST_CSF", "nist_csf.json"),
+    ("MITRE_ATTACK", "mitre_attack.json"),
+    ("CIS_CONTROLS", "cis_controls.json"),
+    ("ISO_27001", "iso_27001.json"),
+    ("CWE_TOP25", "cwe_top25.json"),
+    ("NIST_800-53", "nist_800_53.json"),
+    ("GDPR", "gdpr.json"),
+    ("PCI_DSS", "pci_dss.json"),
+])
+
+CSF_FUNCTIONS = OrderedDict([("GV", "Govern"), ("ID", "Identify"), ("PR", "Protect"),
+                             ("DE", "Detect"), ("RS", "Respond"), ("RC", "Recover")])
+
+MAX_ENUM_LINES = 40          # hard cap on lines injected for one enumeration
+MAX_EXACT_ENTRIES = 8        # hard cap on exact-ID entries per question
+
+
+# ----------------------------------------------------------------------------- corpus
+@lru_cache(maxsize=1)
+def corpus() -> Dict[str, "OrderedDict[str, dict]"]:
+    data: Dict[str, OrderedDict] = OrderedDict()
+    for fw, fname in _FILES.items():
+        path = os.path.join(_DIR, fname)
+        try:
+            with open(path, encoding="utf-8") as f:
+                entries = json.load(f)
+        except (OSError, ValueError):
+            continue
+        od = OrderedDict()
+        tactic = None
+        for e in entries:
+            if not e.get("id"):
+                continue
+            e = dict(e)
+            if fw == "MITRE_ATTACK":
+                # The corpus lists each technique after the tactic it belongs to.
+                if e["id"].startswith("TA"):
+                    tactic = f"{e['id']} {e.get('title', '')}".strip()
+                elif tactic and "tactic" not in e:
+                    e["tactic"] = tactic
+            od[e["id"]] = e
+        data[fw] = od
+    return data
+
+
+def _name(e: dict) -> str:
+    return e.get("title") or e.get("category") or ""
+
+
+def _version(fw: str) -> str:
+    for e in corpus().get(fw, {}).values():
+        if e.get("version"):
+            return e["version"]
+    return ""
+
+
+# ----------------------------------------------------------------------------- ID detection
+# (framework, regex, normaliser). Normalisers map the matched text onto corpus IDs.
+def _norm_owasp(m: re.Match) -> str:
+    return f"A{int(m.group(1)):02d}:{m.group(2)}"
+
+
+def _norm_cis(m: re.Match) -> str:
+    return f"CIS-{int(m.group(1))}"
+
+
+def _norm_gdpr(m: re.Match) -> str:
+    return f"Art.{int(m.group(1))}"
+
+
+_ID_PATTERNS: List[Tuple[str, re.Pattern, callable]] = [
+    ("MITRE_ATTACK", re.compile(r"\b(T[A]?\d{4}(?:\.\d{3})?)\b"), lambda m: m.group(1)),
+    ("CWE_TOP25", re.compile(r"\bCWE[- ]?(\d{1,4})\b", re.I), lambda m: f"CWE-{int(m.group(1))}"),
+    ("OWASP_TOP10", re.compile(r"\bA(\d{1,2})\s*:\s*(20\d\d)\b"), _norm_owasp),
+    ("NIST_CSF", re.compile(r"\b((?:GV|ID|PR|DE|RS|RC)\.[A-Z]{2})\b"), lambda m: m.group(1)),
+    ("ISO_27001", re.compile(r"\b(A\.\d{1,2}\.\d{1,2})\b"), lambda m: m.group(1)),
+    ("NIST_800-53", re.compile(r"\b((?:AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PM|PS|PT|RA|SA|SC|SI|SR)-\d{1,2})\b"),
+     lambda m: m.group(1)),
+    ("CIS_CONTROLS", re.compile(r"\bCIS(?:\s+Critical\s+Security)?(?:\s+Controls?)?\s*[- ]?\s*#?(\d{1,2})\b", re.I), _norm_cis),
+    ("GDPR", re.compile(r"\bArt(?:icle)?\.?\s*(\d{1,2})\b", re.I), _norm_gdpr),  # only when 'GDPR' is in the text
+]
+
+
+def find_ids(text: str) -> List[Tuple[str, str]]:
+    """Return [(framework, normalised_id)] in order of appearance, de-duplicated."""
+    found: List[Tuple[int, str, str]] = []
+    gdpr_context = re.search(r"\bGDPR\b", text, re.I) is not None
+    for fw, rx, norm in _ID_PATTERNS:
+        if fw == "GDPR" and not gdpr_context:
+            continue
+        for m in rx.finditer(text):
+            found.append((m.start(), fw, norm(m)))
+    found.sort()
+    out, seen = [], set()
+    for _, fw, i in found:
+        if (fw, i) not in seen:
+            seen.add((fw, i))
+            out.append((fw, i))
+    return out
+
+
+# ----------------------------------------------------------------------------- enumeration detection
+_ENUM_INTENT = re.compile(
+    r"\b(list|lists|enumerate|all|every|each|what are|which are|name the|name all|give (me )?the|"
+    r"how many|how are|structured|structure|categories|tactics|functions|themes|controls in|in order|"
+    r"top ?10|top ?25|six|five|ten|eighteen)\b", re.I)
+
+
+def _enumerations(text: str) -> List[Tuple[str, str, List[str]]]:
+    """Return [(framework, heading, lines)] for the lists the question asks for."""
+    t = text.lower()
+    if not _ENUM_INTENT.search(t):
+        return []
+    c = corpus()
+    out = []
+
+    if "owasp" in t and "OWASP_TOP10" in c and re.search(r"top ?10|top ten|categor|list|risks", t):
+        if re.search(r"20(17|21)", t) and "2025" not in t:
+            pass  # the corpus only holds 2025; do not present it as an older edition
+        else:
+            lines = [f"{i}: {_name(e)}" for i, e in c["OWASP_TOP10"].items()]
+            out.append(("OWASP_TOP10", f"Complete OWASP Top 10:2025 ({len(lines)} categories, in rank order)", lines))
+
+    if ("csf" in t or "cybersecurity framework" in t) and "NIST_CSF" in c:
+        entries = list(c["NIST_CSF"].values())
+        fn_asked = [code for code, name in CSF_FUNCTIONS.items() if re.search(rf"\b{name.lower()}\b", t)]
+        if not fn_asked and "categor" in t and re.search(r"\b(added|new)\b", t):
+            fn_asked = ["GV"]  # "which Function was added in 2.0 and what are its Categories?"
+        if "categor" in t and fn_asked:
+            for code in fn_asked:
+                rows = [f"{e['id']}: {_name(e)}" for e in entries if e["id"].startswith(code + ".")]
+                if rows:
+                    out.append(("NIST_CSF", f"Categories of the {CSF_FUNCTIONS[code]} ({code}) Function "
+                                            f"in the local CSF 2.0 reference ({len(rows)} listed)", rows))
+        if re.search(r"function", t):
+            present = [code for code in CSF_FUNCTIONS if any(e["id"].startswith(code + ".") for e in entries)]
+            rows = [f"{CSF_FUNCTIONS[code]} ({code})" for code in present]
+            out.append(("NIST_CSF", f"NIST CSF 2.0 has {len(rows)} Functions; Govern (GV) is the one added in 2.0", rows))
+
+    if re.search(r"att&?ck|mitre", t) and "tactic" in t and "MITRE_ATTACK" in c:
+        rows = [f"{i}: {_name(e)}" for i, e in c["MITRE_ATTACK"].items() if i.startswith("TA")]
+        out.append(("MITRE_ATTACK", f"Enterprise tactics present in the local reference ({_version('MITRE_ATTACK')}, "
+                                    f"{len(rows)} entries - this subset may be incomplete or outdated; say so)", rows))
+
+    if re.search(r"\bcis\b", t) and re.search(r"control", t) and "benchmark" not in t and "CIS_CONTROLS" in c:
+        rows = [f"Control {i.split('-')[1]}: {_name(e)}" for i, e in c["CIS_CONTROLS"].items()]
+        out.append(("CIS_CONTROLS", f"{_version('CIS_CONTROLS')}: {len(rows)} Controls", rows))
+
+    if re.search(r"27001|annex a", t) and "ISO_27001" in c:
+        themes: "OrderedDict[str, List[str]]" = OrderedDict()
+        for i, e in c["ISO_27001"].items():
+            themes.setdefault(e.get("theme") or "Unspecified", []).append(i)
+        total = sum(len(v) for v in themes.values())
+        rows = [f"{th} controls: {len(ids)} ({ids[0]}-{ids[-1]})" for th, ids in themes.items()]
+        out.append(("ISO_27001", f"{_version('ISO_27001')}: {total} controls in {len(themes)} themes", rows))
+        for th, ids in themes.items():
+            if th.lower() in t and th != "Unspecified":
+                out.append(("ISO_27001", f"{th} controls", [f"{i}: {_name(c['ISO_27001'][i])}" for i in ids]))
+
+    if re.search(r"cwe", t) and re.search(r"top ?25|most dangerous", t) and "CWE_TOP25" in c:
+        rows = [f"{i}: {e['text'].split('.')[0].split(': ', 1)[-1]}" for i, e in c["CWE_TOP25"].items()]
+        out.append(("CWE_TOP25", f"{_version('CWE_TOP25')} ({len(rows)} entries, in rank order)", rows))
+
+    return [(fw, h, rows[:MAX_ENUM_LINES]) for fw, h, rows in out]
+
+
+# ----------------------------------------------------------------------------- public API
+def lookup(text: str) -> Dict:
+    """Analyse a question. Returns {"exact": [entry...], "unknown": [(fw,id)...],
+    "lists": [(fw, heading, lines)...], "ids": set of 'FW::ID' already covered}."""
+    c = corpus()
+    exact, unknown, covered = [], [], set()
+    for fw, i in find_ids(text or ""):
+        entry = c.get(fw, {}).get(i)
+        if entry is not None:
+            if len(exact) < MAX_EXACT_ENTRIES:
+                exact.append((fw, entry))
+                covered.add(f"{fw}::{i}")
+        elif fw in c:
+            unknown.append((fw, i))
+    return {"exact": exact, "unknown": unknown, "lists": _enumerations(text or ""), "ids": covered}
+
+
+def render(result: Dict) -> str:
+    """Render a lookup result as a prompt block ('' when nothing matched)."""
+    if not (result["exact"] or result["unknown"] or result["lists"]):
+        return ""
+    parts = ["=== Authoritative reference (exact matches from Fortis' local framework data) ===",
+             "Use these IDs, names, counts and orderings exactly. Do not add, rename or renumber "
+             "items in a complete list. If an ID is marked NOT FOUND, say it could not be verified "
+             "against the local reference instead of guessing its name."]
+    for fw, e in result["exact"]:
+        ver = f" ({e['version']})" if e.get("version") else ""
+        title = f" - {_name(e)}" if _name(e) else ""
+        tactic = f" Tactic: {e['tactic']}." if e.get("tactic") else ""
+        parts.append(f"[{fw} {e['id']}{title}{ver}] {e.get('text', '')}{tactic}")
+    for fw, i in result["unknown"]:
+        ver = _version(fw)
+        parts.append(f"[{fw} {i}] NOT FOUND in the local reference{f' ({ver})' if ver else ''}.")
+    for fw, heading, lines in result["lists"]:
+        parts.append(f"[{fw}] {heading}:")
+        parts.extend(f"  - {ln}" for ln in lines)
+    return "\n".join(parts)

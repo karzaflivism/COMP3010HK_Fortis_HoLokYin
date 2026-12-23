@@ -133,3 +133,15 @@ def test_rescore_with_override(tmp_path):
     assert row["correct"] == 5 and row["hallucinations"] == 1 and row["overridden"] is True
     harness.main(["compare", run, run, "--out", str(tmp_path / "cmp.md")])
     assert "TC-03" in open(tmp_path / "cmp.md").read()
+
+
+def test_expect_model_guard(tmp_path):
+    import pytest
+    _reset()
+    srv = _serve()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    with pytest.raises(SystemExit):
+        harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-model", "qwen", "--out", str(tmp_path)])
+    harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-model", "MOCK-8B", "--out", str(tmp_path)])
+    srv.shutdown()
+    assert len(STATE["chats"]) == 1                     # only the matching run asked anything

@@ -47,7 +47,16 @@ ROLE_PRESETS: Dict[str, str] = {
 }
 
 
-def build_context_block(engagement_id: str, query: str) -> str:
+def build_context_block(engagement_id: str, query: str, lookup_text: str = None) -> str:
+    authoritative, covered = "", set()
+    if settings.framework_aware:
+        from . import framework_lookup
+
+        # Look IDs/lists up in the original question as well as the (possibly
+        # condensed) retrieval query, so a condenser cannot drop a quoted ID.
+        found = framework_lookup.lookup(" \n".join(x for x in (lookup_text, query) if x))
+        authoritative, covered = framework_lookup.render(found), found["ids"]
+
     if settings.rag_level == "basic":
         user_hits = vectorstore.query_user_documents(engagement_id, query, settings.top_k_user_doc)
         framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework)
@@ -74,6 +83,14 @@ def build_context_block(engagement_id: str, query: str) -> str:
     else:
         parts.append("=== No uploaded documents matched this query ===")
 
+    if covered:
+        framework_hits = [
+            h for h in framework_hits
+            if f"{h['metadata'].get('framework')}::{h['metadata'].get('control_id')}" not in covered
+        ]
+    if authoritative:
+        parts.append("\n" + authoritative)
+
     if framework_hits:
         parts.append("\n=== Relevant framework controls ===")
         for h in framework_hits:
@@ -99,7 +116,11 @@ def build_chat_messages(
     # Persisted history can be long; the model window stays bounded to the
     # most recent turns regardless of how much the UI sends.
     history = (history or [])[-_LLM_HISTORY_WINDOW:]
-    context = build_context_block(engagement_id, retrieval_query if retrieval_query is not None else user_message)
+    context = build_context_block(
+        engagement_id,
+        retrieval_query if retrieval_query is not None else user_message,
+        lookup_text=user_message,
+    )
 
     system_content = SYSTEM_PERSONA
     if role in ROLE_PRESETS:

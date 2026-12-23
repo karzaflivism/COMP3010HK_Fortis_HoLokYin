@@ -101,6 +101,10 @@ class Settings:
     chunk_overlap_tokens: int = _env_int("CHUNK_OVERLAP_TOKENS", "75")
     top_k_user_doc: int = _env_int("TOP_K_USER_DOC", "6")
     top_k_framework: int = _env_int("TOP_K_FRAMEWORK", "4")
+    # Framework-aware lookup (core/framework_lookup.py): inject exact entries for
+    # quoted IDs and complete lists for enumeration questions, ahead of the
+    # top-k retrieval. FORTIS_FRAMEWORK_AWARE=0 restores the original behaviour.
+    framework_aware: bool = os.getenv("FORTIS_FRAMEWORK_AWARE", "1").strip().lower() not in ("0", "false", "off", "no")
 
     # Above this many tokens of total uploaded content, report generation
     # switches from a single flat LLM pass to a map-reduce pipeline: each
