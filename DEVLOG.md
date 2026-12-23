@@ -13,3 +13,5 @@
 - Both models repeat the same errors (Credential Theft, DE.DT, RC.RC, ID.IM as new Function) -> errors driven by shared prompt/retrieval, not model.
 - A/B framework-aware lookup (Llama 8B x3): triggered questions 26.2%->81.8% acc, 20.9%->3.6% halluc; untouched questions byte-identical (no side effects). Overall 39.8%->71.2%. Second FA run reproduced 51/54 answers exactly.
 - Harness: untimed warm-up request (lazy model load added ~10 s to first case), clear error when server is down.
+- A/B framework-aware lookup (Llama 8B x3): triggered questions 26.2%->81.8% acc, 20.9%->3.6% halluc; untouched questions byte-identical (no side effects). Overall 39.8%->71.2%. Second FA run reproduced 51/54 answers exactly.
+- Harness: untimed warm-up request (lazy model load added ~10 s to first case), clear error when server is down.
