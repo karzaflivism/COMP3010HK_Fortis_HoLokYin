@@ -94,8 +94,9 @@ def test_fresh_mode(tmp_path):
     url = f"http://127.0.0.1:{srv.server_address[1]}"
     harness.main(["run", "--base-url", url, "--ids", "TC-03,TC-14,LAB-02A", "--label", "t", "--out", str(tmp_path)])
     srv.shutdown()
-    assert len(STATE["created"]) == 3 and sorted(STATE["deleted"]) == ["eng-1", "eng-2", "eng-3"]
-    assert all(c["history_len"] == 0 for c in STATE["chats"])
+    # eng-1 is the untimed warm-up; then one engagement per case, all deleted
+    assert len(STATE["created"]) == 4 and sorted(STATE["deleted"]) == ["eng-1", "eng-2", "eng-3", "eng-4"]
+    assert len(STATE["chats"]) == 4 and all(c["history_len"] == 0 for c in STATE["chats"])
     assert STATE["uploads"] == [True]
     run = _latest_run(tmp_path)
     data = json.load(open(os.path.join(run, "results.json")))
@@ -114,8 +115,8 @@ def test_shared_mode_history_window(tmp_path):
     ids = "TC-01,TC-02,TC-03,TC-04,TC-05,TC-06,TC-07,TC-08,TC-09,TC-10"
     harness.main(["run", "--base-url", url, "--ids", ids, "--mode", "shared", "--out", str(tmp_path)])
     srv.shutdown()
-    assert len(STATE["created"]) == 1
-    lens = [c["history_len"] for c in STATE["chats"]]
+    assert len(STATE["created"]) == 2                    # warm-up + one shared engagement
+    lens = [c["history_len"] for c in STATE["chats"]][1:]
     assert lens == [0, 2, 4, 6, 8, 10, 12, 14, 16, 16]
 
 
@@ -144,4 +145,20 @@ def test_expect_model_guard(tmp_path):
         harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-model", "qwen", "--out", str(tmp_path)])
     harness.main(["run", "--base-url", url, "--ids", "TC-03", "--expect-model", "MOCK-8B", "--out", str(tmp_path)])
     srv.shutdown()
-    assert len(STATE["chats"]) == 1                     # only the matching run asked anything
+    assert len(STATE["chats"]) == 2                     # warm-up + one case, only for the matching run
+
+
+def test_unreachable_server_message(tmp_path, capsys):
+    import pytest
+    with pytest.raises(SystemExit) as e:
+        harness.main(["run", "--base-url", "http://127.0.0.1:9", "--ids", "TC-03", "--out", str(tmp_path)])
+    assert "cannot reach Fortis" in str(e.value)
+
+
+def test_no_warmup_flag(tmp_path):
+    _reset()
+    srv = _serve()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    harness.main(["run", "--base-url", url, "--ids", "TC-03", "--no-warmup", "--out", str(tmp_path)])
+    srv.shutdown()
+    assert len(STATE["chats"]) == 1

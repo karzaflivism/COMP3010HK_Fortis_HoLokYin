@@ -174,6 +174,9 @@ def cmd_run(a):
 
     api = Fortis(a.base_url, a.timeout)
     status = api.model_status()
+    if status.get("error"):
+        sys.exit(f"ABORT: cannot reach Fortis at {a.base_url} ({status['error']}). "
+                 f"Is the server running? Check with: ss -ltnp | grep {api.port}")
     active = os.path.basename(status.get("active_model") or "")
     if not status.get("error") and not active:
         print("WARNING: no model selected - Fortis is in stub mode; answers will be placeholders.", file=sys.stderr)
@@ -200,6 +203,20 @@ def cmd_run(a):
     }
 
     client = "EVAL-HARNESS"
+    if a.warmup:
+        # Fortis loads the model lazily on the first chat request; without a
+        # warm-up that load time (~10 s) would be added to the first case's latency.
+        print("Warm-up request (model load, not timed) ... ", end="", flush=True)
+        weid = api.create_engagement(client, f"{run_id} warmup")["id"]
+        try:
+            _, _, t = api.chat_stream(weid, "Reply with OK.", [], None)
+            print(f"{t:.1f}s")
+            meta["warmup_s"] = round(t, 2)
+        finally:
+            try:
+                api.delete_engagement(weid)
+            except Exception:
+                pass
     shared_eid, history = None, []
     if a.mode == "shared":
         shared_eid = api.create_engagement(client, f"{run_id} shared", a.notes)["id"]
@@ -452,6 +469,8 @@ def main(argv=None):
     r.add_argument("--timeout", type=float, default=600, help="per-request timeout in seconds")
     r.add_argument("--keep", action="store_true", help="keep the evaluation engagements in Fortis")
     r.add_argument("--notes", default="", help="free text stored with the run (e.g. what changed)")
+    r.add_argument("--no-warmup", dest="warmup", action="store_false",
+                   help="skip the untimed warm-up request that loads the model before the first case")
     r.add_argument("--expect-model", default="", help="abort unless the active model file name contains this text, e.g. llama")
     r.add_argument("--out", default=os.path.join(HERE, "results"))
     r.set_defaults(fn=cmd_run)
