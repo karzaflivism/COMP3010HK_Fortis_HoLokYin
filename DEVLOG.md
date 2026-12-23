@@ -11,3 +11,5 @@
 - Baselines (fresh context): Llama 3.1 8B Q3 x3 = 39.8% acc / 18.8% halluc / 15.9 s; Qwen3.5 4B x2 = ~39.5% / ~20%. Model choice is not the bottleneck.
 - Root cause: corpus already has OWASP 2025, CSF 2.0 GV, ISO 27001:2022 (93), CIS v8.1 (18) but TOP_K_FRAMEWORK=4 -> enumeration questions only see 4 entries. ATT&CK corpus is v15.1 and lacks T1189/T1095.
 - Both models repeat the same errors (Credential Theft, DE.DT, RC.RC, ID.IM as new Function) -> errors driven by shared prompt/retrieval, not model.
+- A/B framework-aware lookup (Llama 8B x3): triggered questions 26.2%->81.8% acc, 20.9%->3.6% halluc; untouched questions byte-identical (no side effects). Overall 39.8%->71.2%. Second FA run reproduced 51/54 answers exactly.
+- Harness: untimed warm-up request (lazy model load added ~10 s to first case), clear error when server is down.
