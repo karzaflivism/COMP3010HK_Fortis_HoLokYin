@@ -15,3 +15,6 @@
 - Harness: untimed warm-up request (lazy model load added ~10 s to first case), clear error when server is down.
 - A/B framework-aware lookup (Llama 8B x3): triggered questions 26.2%->81.8% acc, 20.9%->3.6% halluc; untouched questions byte-identical (no side effects). Overall 39.8%->71.2%. Second FA run reproduced 51/54 answers exactly.
 - Harness: untimed warm-up request (lazy model load added ~10 s to first case), clear error when server is down.
+- First "attack20" run silently used the old v15.1 corpus (server not restarted after update) -> relabelled; added /api/frameworks/status and harness --expect-corpus so a stale server aborts the run.
+- ATT&CK v20.1 (721 entries, SHA-256 pinned STIX import): overall 71.2%->79.2% acc, 9.0%->4.0% halluc, outdated 3->0. ATT&CK questions 48.3%->82.8%; other questions unchanged (77.2%->78.2%).
+- TC-11 (behaviour-only Cerber scenario) still 1/6: RIG/Cerber indicators not in any corpus -> next: local IR playbook + held-out variant question.
