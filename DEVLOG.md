@@ -18,3 +18,6 @@
 - First "attack20" run silently used the old v15.1 corpus (server not restarted after update) -> relabelled; added /api/frameworks/status and harness --expect-corpus so a stale server aborts the run.
 - ATT&CK v20.1 (721 entries, SHA-256 pinned STIX import): overall 71.2%->79.2% acc, 9.0%->4.0% halluc, outdated 3->0. ATT&CK questions 48.3%->82.8%; other questions unchanged (77.2%->78.2%).
 - TC-11 (behaviour-only Cerber scenario) still 1/6: RIG/Cerber indicators not in any corpus -> next: local IR playbook + held-out variant question.
+- Local Cerber IR playbook (original dataset from CW1) with indicator-matched injection (>=2 weak or 1 strong IOC). A/B x3: TC-11 0.3->5.7/6 (halluc 4->0); held-out paraphrase TC-17 0.7->5/6; negative control TC-16 (WannaCry) never mentions Cerber/RIG/6892. Other 17 cases unchanged (82.2%->82.4%); TC-12 hallucinations vary 4-14 between runs with no related change (sampling noise).
+- Overall: 39.8% -> 81.4% accuracy, 18.8% -> 4.6% hallucination rate, outdated claims 14 -> 0.
+- Limitations: TC-11 leaks the playbook source; TC-17 answer asserts RIG landing-page evidence not in the question; ID-less ATT&CK mapping (TC-16) still weak.
