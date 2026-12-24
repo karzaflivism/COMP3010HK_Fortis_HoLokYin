@@ -1,0 +1,113 @@
+INFO:core.main:Initializing client/engagement database
+INFO:core.main:Seeding framework reference corpus: ['NIST_CSF', 'OWASP_TOP10', 'CIS_CONTROLS', 'MITRE_ATTACK', 'CIS_BENCHMARKS', 'ISO_27001', 'PCI_DSS', 'SOC_2', 'GDPR', 'HIPAA', 'NIST_800-53', 'CWE_TOP25', 'FORTIS_PLAYBOOKS']
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5 "HTTP/1.1 200 OK"
+INFO:sentence_transformers.base.model:Loading SentenceTransformer model from BAAI/bge-small-en-v1.5.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 5117.86it/s]
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: HEAD https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a/2_Normalize/config.json "HTTP/1.1 404 Not Found"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:497: UserWarning: Found GPU0 Tesla P40 which is of compute capability (CC) 6.1.
+The following list shows the CCs this version of PyTorch was built for and the hardware CCs it supports:
+- 7.5 which supports hardware CC >=7.5,<8.0
+- 8.0 which supports hardware CC >=8.0,<9.0
+- 8.6 which supports hardware CC >=8.6,<9.0
+- 9.0 which supports hardware CC >=9.0,<10.0
+- 10.0 which supports hardware CC >=10.0,<11.0 except {10.1}
+- 12.0 which supports hardware CC >=12.0,<13.0
+Your installed torch==2.15.0+cu132 does not include kernels for this GPU. Reinstall the same version against a CUDA build that does, e.g.:
+  For CUDA 12.6 use pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu126
+  _warn_unsupported_code(d, device_cc, code_ccs)
+/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:627: UserWarning: 
+Tesla P40 with CUDA capability sm_61 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_75 sm_80 sm_86 sm_90 sm_100 sm_120.
+If you want to use the Tesla P40 GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  queued_call()
+WARNING:core.embeddings:CUDA encoding failed; falling back to CPU embeddings
+Traceback (most recent call last):
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/core/embeddings.py", line 109, in embed_texts
+    return _encode(texts, model)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/core/embeddings.py", line 94, in _encode
+    vectors = model.encode(
+              ^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 158, in inference_mode
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/sentence_transformers/util/decorators.py", line 46, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/sentence_transformers/sentence_transformer/model.py", line 909, in encode
+    all_embeddings = self._inference(inputs, device=device, **inference_kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 158, in inference_mode
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/sentence_transformers/sentence_transformer/model.py", line 977, in _inference
+    out_features = self(features, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/sentence_transformers/base/model.py", line 642, in forward
+    input = module(input, **module_kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/sentence_transformers/base/modules/transformer.py", line 1692, in forward
+    model_output = model_method(**filtered_kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1227, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 362, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/transformers/utils/deprecation.py", line 178, in wrapped_func
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/transformers/models/bert/modeling_bert.py", line 657, in forward
+    embedding_output = self.embeddings(
+                       ^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/transformers/models/bert/modeling_bert.py", line 100, in forward
+    inputs_embeds = self.word_embeddings(input_ids)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/modules/sparse.py", line 189, in forward
+    return F.embedding(
+           ^^^^^^^^^^^^
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/torch/nn/functional.py", line 2621, in embedding
+    return torch.embedding(weight, input, padding_idx, scale_grad_by_freq, sparse)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: no kernel image is available for execution on the device
+Search for `cudaErrorNoKernelImageForDevice' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5 "HTTP/1.1 200 OK"
+INFO:sentence_transformers.base.model:Loading SentenceTransformer model from BAAI/bge-small-en-v1.5.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3715.66it/s]
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+INFO:httpx2:HTTP Request: GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+INFO:httpx2:HTTP Request: HEAD https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a/2_Normalize/config.json "HTTP/1.1 404 Not Found"
+INFO:engine.llama_engine:Loading GGUF: Llama-3.1-8B-Instruct-Q3_K_M.gguf (n_gpu_layers=999, n_ctx=8192, n_threads=36, n_batch=512)
+INFO:engine.llama_engine:Model ready in 1.4s (n_gpu_layers=999)
+Warning: failed to launch javaldx - java may not function correctly

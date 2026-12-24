@@ -33,7 +33,12 @@ class MockFortis(BaseHTTPRequestHandler):
     def _body(self):
         return self.rfile.read(int(self.headers.get("Content-Length", 0)))
 
+    def _auth_ok(self):
+        STATE.setdefault("auth", []).append(self.headers.get("Authorization"))
+        return True
+
     def do_GET(self):
+        self._auth_ok()
         if self.path == "/api/model/status":
             return self._json({"active_model": "/models/mock-8b-Q3_K_M.gguf", "hardware": {"gpu": "mock"}})
         if self.path == "/api/frameworks/status":
@@ -41,10 +46,12 @@ class MockFortis(BaseHTTPRequestHandler):
         self._json({"detail": "nf"}, 404)
 
     def do_DELETE(self):
+        self._auth_ok()
         STATE["deleted"].append(self.path.rsplit("/", 1)[-1])
         self._json({"status": "deleted"})
 
     def do_POST(self):
+        self._auth_ok()
         body = self._body()
         if self.path == "/engagements":
             req = json.loads(body)
@@ -180,3 +187,21 @@ def test_expect_corpus_guard(tmp_path):
     meta = json.load(open(os.path.join(run, "results.json")))["meta"]
     assert meta["corpus"]["MITRE_ATTACK"]["version"] == "ATT&CK v20.1"
     assert "ATT&CK v20.1" in open(os.path.join(run, "summary.md")).read()
+
+
+def test_token_sent_on_every_request(tmp_path):
+    _reset()
+    srv = _serve()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    harness.main(["run", "--base-url", url, "--ids", "TC-03", "--token", "T0K", "--out", str(tmp_path)])
+    srv.shutdown()
+    assert STATE["auth"] and all(a == "Bearer T0K" for a in STATE["auth"])
+
+
+def test_default_token_read_from_data_dir(tmp_path, monkeypatch):
+    monkeypatch.delenv("FORTIS_API_TOKEN", raising=False)
+    monkeypatch.setenv("FORTIS_DATA_DIR", str(tmp_path))
+    (tmp_path / "api_token").write_text("abc123\n")
+    assert harness.default_token() == "abc123"
+    monkeypatch.setenv("FORTIS_API_TOKEN", "envtok")
+    assert harness.default_token() == "envtok"

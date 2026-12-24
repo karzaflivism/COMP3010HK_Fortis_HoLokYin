@@ -318,6 +318,40 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 
 <script>
 const $ = (id) => document.getElementById(id);
+// ---- API token (core/security.py) ------------------------------------------------
+// The server prints  http://127.0.0.1:8757/#token=...  on start. The fragment never
+// reaches the server; it is moved to localStorage and removed from the address bar.
+// Every same-origin request then carries "Authorization: Bearer <token>".
+(function installAuth() {
+  const KEY = 'fortis_api_token';
+  const m = location.hash.match(/token=([^&]+)/);
+  if (m) {
+    try { localStorage.setItem(KEY, decodeURIComponent(m[1])); } catch {}
+    window.history.replaceState(null, '', location.pathname + location.search);
+  }
+  const origFetch = window.fetch.bind(window);
+  let asking = false;
+  window.fortisToken = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+  window.fetch = (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const sameOrigin = url.startsWith('/') || url.startsWith(location.origin);
+    if (sameOrigin && window.fortisToken()) {
+      const headers = new Headers(init.headers || (typeof input !== 'string' ? input.headers : undefined));
+      headers.set('Authorization', 'Bearer ' + window.fortisToken());
+      init = { ...init, headers };
+    }
+    return origFetch(input, init).then((r) => {
+      if (r.status === 401 && sameOrigin && !asking) {
+        asking = true;
+        const t = window.prompt('Fortis API token (printed in the server console, or in <data dir>/api_token):');
+        if (t) { try { localStorage.setItem(KEY, t.trim()); } catch {} location.reload(); }
+        asking = false;
+      }
+      return r;
+    });
+  };
+})();
+
 const api = (path, opts) => fetch(path, opts).then(async r => {
   if (!r.ok) throw new Error((await r.text().catch(() => '')) || r.statusText);
   return r.json();
@@ -528,6 +562,24 @@ async function activateEngagement(id) {
   } catch (e) { status('Switch failed: ' + e.message, true); }
 }
 
+// Report download links must leave the app shell (pywebview) and cannot carry the
+// API token header, so ask the server for a short-lived signed link first.
+document.addEventListener('click', async (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="/report/download/"]');
+  if (!a) return;
+  ev.preventDefault();
+  try {
+    const { url } = await api('/api/sign-download', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: a.getAttribute('href') }),
+    });
+    fetch('/api/open-external', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: location.origin + url }),
+    }).catch(() => { location.href = url; });
+  } catch (e) { status('Download failed: ' + e.message, true); }
+});
+
 async function restoreChatHistory() {
   if (!activeId) { restoreEmptyState(); return; }
   try {
@@ -647,20 +699,7 @@ async function send() {
     history.push({ role: 'user', content: text });
     history.push({ role: 'assistant', content: acc });
     if (history.length > 16) history = history.slice(-16);
-    // report download links must leave the app shell (pywebview) instead of
-    // navigating the window; open them in the system browser
-    const lastBubble = bubble;
-    if (lastBubble && lastBubble.querySelector('a[href^="/report/download/"]')) {
-      lastBubble.querySelectorAll('a[href^="/report/download/"]').forEach((a) => {
-        a.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          fetch('/api/open-external', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: location.origin + a.getAttribute('href') }),
-          }).catch(() => { location.href = a.getAttribute('href'); });
-        });
-      });
-    }
+    // report download links: handled by the document-level listener below
     status('');
   } catch (e) {
     if (bubble) { bubble.innerHTML = renderMd('⚠️ ' + (e.message || 'Request failed')); enhanceMermaid(bubble); }

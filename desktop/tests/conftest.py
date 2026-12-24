@@ -26,6 +26,9 @@ import tempfile
 _tmp = tempfile.mkdtemp(prefix="fortis-test-")
 
 os.environ["EMBEDDING_BACKEND"] = "hash-stub"
+# API authentication (core/security.py) is exercised explicitly in
+# test_security.py; the functional tests below talk to the app without a token.
+os.environ["FORTIS_AUTH"] = "0"
 # Isolate ALL persistent state (incl. models/ and active_model.json) from the
 # host, so results do not depend on whether a model was downloaded before.
 os.environ["FORTIS_DATA_DIR"] = _tmp

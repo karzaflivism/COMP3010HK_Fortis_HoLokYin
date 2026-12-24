@@ -19,6 +19,7 @@ queried at download time so we always grab the actual quantized filename even
 if it changes upstream. The active model is recorded in a small JSON state
 file next to the weights so the engine knows what to load after restart.
 """
+import contextlib
 import json
 import logging
 import os
@@ -200,6 +201,28 @@ def tier_status() -> dict:
 
 # ---- Download --------------------------------------------------------------
 
+@contextlib.contextmanager
+def allow_network():
+    """Temporarily lift Fortis' offline mode for an explicit user action
+    (downloading a model tier). Everything else stays offline."""
+    try:
+        from huggingface_hub import constants
+    except Exception:  # library missing: nothing to toggle
+        yield
+        return
+    old_const, old_env = constants.HF_HUB_OFFLINE, os.environ.get("HF_HUB_OFFLINE")
+    constants.HF_HUB_OFFLINE = False
+    os.environ["HF_HUB_OFFLINE"] = "0"
+    try:
+        yield
+    finally:
+        constants.HF_HUB_OFFLINE = old_const
+        if old_env is None:
+            os.environ.pop("HF_HUB_OFFLINE", None)
+        else:
+            os.environ["HF_HUB_OFFLINE"] = old_env
+
+
 def _pick_gguf_file(repo_id: str, quant: str = "q4_k_m") -> str:
     from huggingface_hub import HfApi
     files = HfApi().list_repo_files(repo_id, repo_type="model")
@@ -230,8 +253,10 @@ def download_tier(tier_id: str, progress_cb: Optional[Callable[[float], None]] =
         _DOWNLOADING.update(tier=tier_id, progress=0.0, error=None, done=False)
     try:
         from huggingface_hub import hf_hub_download
+        from engine.model_integrity import verify_download
 
-        filename = _pick_gguf_file(repo, TIERS[tier_id]["quant"])
+        with allow_network():
+            filename = _pick_gguf_file(repo, TIERS[tier_id]["quant"])
 
         def hook(progress) -> None:
             try:
@@ -242,13 +267,15 @@ def download_tier(tier_id: str, progress_cb: Optional[Callable[[float], None]] =
             if progress_cb:
                 progress_cb(frac)
 
-        path = hf_hub_download(
-            repo_id=repo,
-            filename=filename,
-            local_dir=settings.models_dir,
-            resume_download=True,
-            tqdm_class=None,
-        )
+        with allow_network():
+            path = hf_hub_download(
+                repo_id=repo,
+                filename=filename,
+                local_dir=settings.models_dir,
+                tqdm_class=None,
+            )
+            entry = verify_download(path, repo, filename)  # deletes the file on a hash mismatch
+        logger.info("Verified %s: sha256 %s (%s)", filename, entry["sha256"], entry["source"])
         set_selection(path)
         _DOWNLOADING.update(progress=1.0, done=True)
         logger.info("Downloaded %s -> %s", filename, path)

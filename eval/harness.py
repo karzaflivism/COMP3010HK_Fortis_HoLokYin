@@ -46,8 +46,23 @@ UI_HISTORY_WINDOW = 16  # server/static/index.html keeps the last 16 messages
 
 
 # ----------------------------------------------------------------------------- HTTP
+def default_token() -> str:
+    """FORTIS_API_TOKEN, else the token file Fortis writes on first start."""
+    if os.environ.get("FORTIS_API_TOKEN"):
+        return os.environ["FORTIS_API_TOKEN"].strip()
+    data = os.environ.get("FORTIS_DATA_DIR") or (
+        os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Fortis") if sys.platform == "win32"
+        else os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "Fortis"))
+    try:
+        with open(os.path.join(data, "api_token"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 class Fortis:
-    def __init__(self, base_url: str, timeout: float):
+    def __init__(self, base_url: str, timeout: float, token: str = ""):
+        self.auth = {"Authorization": f"Bearer {token}"} if token else {}
         u = urllib.parse.urlparse(base_url)
         self.host = u.hostname or "127.0.0.1"
         self.port = u.port or (443 if u.scheme == "https" else 80)
@@ -61,7 +76,7 @@ class Fortis:
     def request(self, method: str, path: str, body=None, headers=None):
         c = self._conn()
         data = None
-        hdrs = dict(headers or {})
+        hdrs = {**self.auth, **(headers or {})}
         if body is not None and not isinstance(body, (bytes, bytearray)):
             data = json.dumps(body).encode()
             hdrs.setdefault("Content-Type", "application/json")
@@ -71,6 +86,9 @@ class Fortis:
         r = c.getresponse()
         raw = r.read()
         c.close()
+        if r.status == 401:
+            raise RuntimeError(f"{method} {path} -> HTTP 401: Fortis rejected the API token. Pass --token, set "
+                               "FORTIS_API_TOKEN, or run the harness as the user that owns the Fortis data folder.")
         if r.status >= 400:
             raise RuntimeError(f"{method} {path} -> HTTP {r.status}: {raw[:300]!r}")
         try:
@@ -115,7 +133,7 @@ class Fortis:
         c = self._conn()
         body = json.dumps({"engagement_id": eid, "message": message, "history": history, "role": role}).encode()
         t0 = time.perf_counter()
-        c.request("POST", "/chat/stream", body=body, headers={"Content-Type": "application/json"})
+        c.request("POST", "/chat/stream", body=body, headers={**self.auth, "Content-Type": "application/json"})
         r = c.getresponse()
         if r.status >= 400:
             raw = r.read()
@@ -178,7 +196,7 @@ def cmd_run(a):
     if not cases:
         sys.exit("No test cases selected.")
 
-    api = Fortis(a.base_url, a.timeout)
+    api = Fortis(a.base_url, a.timeout, a.token or default_token())
     status = api.model_status()
     if status.get("error"):
         sys.exit(f"ABORT: cannot reach Fortis at {a.base_url} ({status['error']}). "
@@ -213,7 +231,8 @@ def cmd_run(a):
         "env": {k: os.environ.get(k) for k in ("RAG_LEVEL", "TOP_K_FRAMEWORK", "TOP_K_USER_DOC",
                                                "CUDA_VISIBLE_DEVICES", "FORTIS_N_GPU_LAYERS", "HF_HUB_OFFLINE",
                                                "FORTIS_FRAMEWORK_AWARE", "FORTIS_PLAYBOOKS",
-                                               "FORTIS_HISTORY_MESSAGES", "FORTIS_HISTORY_TOKENS")},
+                                               "FORTIS_HISTORY_MESSAGES", "FORTIS_HISTORY_TOKENS",
+                                               "FORTIS_AUTH", "FORTIS_OFFLINE", "FORTIS_MODEL_VERIFY")},
         "notes": a.notes,
     }
 
@@ -485,6 +504,7 @@ def main(argv=None):
     r.add_argument("--timeout", type=float, default=600, help="per-request timeout in seconds")
     r.add_argument("--keep", action="store_true", help="keep the evaluation engagements in Fortis")
     r.add_argument("--notes", default="", help="free text stored with the run (e.g. what changed)")
+    r.add_argument("--token", default="", help="Fortis API token (default: FORTIS_API_TOKEN or <data dir>/api_token)")
     r.add_argument("--expect-corpus", default="",
                    help="abort unless the running server's corpus versions include this text, e.g. 'ATT&CK v20.1'")
     r.add_argument("--no-warmup", dest="warmup", action="store_false",

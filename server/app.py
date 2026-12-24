@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from core.config import settings
+from core.security import auth_enabled, cors_origins, get_api_token, signed_url, within
 from core.main import app as core_app  # FastAPI app with all core routers
 import engine
 import engine.llama_engine
@@ -47,6 +48,37 @@ async def command(req: CommandRequest):
     if reply is None:
         raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement.")
     return {"text": reply}
+
+
+# ---- security ---------------------------------------------------------------------
+
+class SignRequest(BaseModel):
+    path: str
+
+
+@api.post("/sign-download")
+async def sign_download(req: SignRequest):
+    """Short-lived signed link for a report download that leaves the app (system
+    browser cannot send the API token header)."""
+    try:
+        return {"url": signed_url(req.path)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@api.get("/security/status")
+async def security_status():
+    from core.config import NETWORK_POLICY
+    from engine.model_integrity import load_manifest
+
+    return {
+        "auth": auth_enabled(),
+        "cors_origins": cors_origins(),
+        "network": dict(NETWORK_POLICY),
+        "hf_hub_offline": os.environ.get("HF_HUB_OFFLINE") == "1",
+        "model_verify_mode": os.getenv("FORTIS_MODEL_VERIFY", "tofu"),
+        "models": {k: {"source": v.get("source"), "sha256": v.get("sha256")} for k, v in load_manifest().items()},
+    }
 
 
 # ---- model management ---------------------------------------------------------
@@ -145,6 +177,8 @@ async def model_select(req: SelectRequest):
             raise HTTPException(404, f"Tier '{req.tier}' is not downloaded yet.")
     if not req.path or not os.path.isfile(req.path):
         raise HTTPException(404, "Model file not found.")
+    if not req.path.lower().endswith(".gguf") or not within(req.path, settings.models_dir):
+        raise HTTPException(403, "Only .gguf files inside the Fortis models folder can be selected.")
     basename = os.path.basename(req.path).lower()
     for tier_id, info in model_manager.TIERS.items():
         if "match" in info and any(m in basename for m in info["match"]):
@@ -189,7 +223,12 @@ async def open_external(req: OpenExternalRequest):
 @api.post("/open-path")
 async def open_path(req: dict):
     path = req.get("path", "")
-    if not path or not os.path.exists(path):
+    # Only generated reports may be opened. Before, ANY existing path was handed to
+    # the OS (os.startfile / xdg-open) - with no auth and CORS "*", a web page could
+    # make the user's machine open an arbitrary local file or program.
+    if not path or not within(path, settings.report_dir):
+        raise HTTPException(403, "Only files in the Fortis reports folder can be opened.")
+    if not os.path.exists(path):
         raise HTTPException(404, "Path not found")
     try:
         if sys.platform == "win32":
@@ -238,11 +277,42 @@ def create_server(host: str = "127.0.0.1", port: int = PORT):
     return uvicorn.Server(config)
 
 
+def lan_address() -> str:
+    """Primary LAN IP (UDP connect sends no packets; it only picks a route)."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def access_url(host: str, port: int) -> str:
+    shown = lan_address() if host in ("0.0.0.0", "::", "") else host
+    url = f"http://{shown}:{port}/"
+    return url + f"#token={get_api_token()}" if auth_enabled() else url
+
+
 def main():
     parser = argparse.ArgumentParser(description="Fortis desktop server (headless)")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
+
+    from core.config import NETWORK_POLICY
+
+    print(f"Fortis: open {access_url(args.host, args.port)}", flush=True)
+    if auth_enabled():
+        print(f"        (API token stored in {__import__('core.security', fromlist=['x']).token_path()};"
+              " scripts send it as 'Authorization: Bearer <token>')", flush=True)
+    else:
+        print("        WARNING: FORTIS_AUTH=0 - the API is unauthenticated.", flush=True)
+    print(f"        Hugging Face network access: {'OFF' if NETWORK_POLICY['offline'] else 'ON'} "
+          f"({NETWORK_POLICY['reason']})", flush=True)
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print(f"        Listening on {args.host}: reachable from the network - keep the token secret "
+              "or use an SSH tunnel instead.", flush=True)
 
     import uvicorn
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")

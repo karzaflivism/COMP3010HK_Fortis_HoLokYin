@@ -197,6 +197,10 @@ def _load_sync() -> None:
     if _STATE["model"] is not None and _STATE["path"] == path:
         return  # already loaded
     try:
+        from engine.model_integrity import verify_before_load
+
+        integrity = verify_before_load(path)  # raises ModelIntegrityError on a changed/unverified file
+        logger.info("Model integrity: %s (%s)", os.path.basename(path), integrity)
         from llama_cpp import Llama
 
         n_threads = _resolved_threads()

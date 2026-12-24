@@ -192,7 +192,9 @@ def main() -> None:
         if not health_ok:
             print(f"Fortis server failed to start at {app_url}: {health_error}", file=sys.stderr)
             return
-        print(f"Fortis server running at {app_url}")
+        from server.app import access_url
+
+        print(f"Fortis server running at {access_url('127.0.0.1', args.port)}")
         try:
             while _server_thread.is_alive():
                 time.sleep(1)
@@ -212,9 +214,11 @@ def main() -> None:
         import webview  # pywebview
         static_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "server", "static")
         icon = _get_icon_path(static_dir)
+        from server.app import access_url
+
         window = webview.create_window(
             "Fortis — Cybersecurity Advisor",
-            app_url,
+            access_url("127.0.0.1", args.port),
             width=1280,
             height=860,
             min_size=(960, 640),
@@ -229,7 +233,9 @@ def main() -> None:
         _shutdown_server()
     except ImportError:
         print("pywebview not installed — opening in the default browser instead.")
-        webbrowser.open(app_url)
+        from server.app import access_url
+
+        webbrowser.open(access_url("127.0.0.1", args.port))
         try:
             while _server_thread.is_alive():
                 time.sleep(1)
@@ -238,7 +244,9 @@ def main() -> None:
     except Exception as e:
         print(f"Failed to launch window: {e}", file=sys.stderr)
         print("Opening in default browser instead.", file=sys.stderr)
-        webbrowser.open(app_url)
+        from server.app import access_url
+
+        webbrowser.open(access_url("127.0.0.1", args.port))
         try:
             while _server_thread.is_alive():
                 time.sleep(1)

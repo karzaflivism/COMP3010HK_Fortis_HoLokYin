@@ -149,3 +149,57 @@ settings.rag_level = _normalize_rag_level(settings.rag_level)
 for d in (settings.chroma_persist_dir, settings.upload_dir, settings.report_dir, settings.models_dir):
     os.makedirs(d, exist_ok=True)
 os.makedirs(os.path.dirname(settings.db_path), exist_ok=True)
+
+
+# ---- network policy ("Everything stays on this machine") -------------------------
+# Measured before this change: every start contacted huggingface.co (model
+# metadata for the embedding model, an /api/agent-harnesses call) even when all
+# models were already cached, and Hugging Face telemetry was enabled.
+#   FORTIS_OFFLINE=auto (default): offline once the embedding model is cached
+#   FORTIS_OFFLINE=1: always offline;  FORTIS_OFFLINE=0: never forced offline
+# Explicit user actions that need the network (downloading a model tier) lift the
+# block temporarily via engine.model_manager.allow_network(). Must run before any
+# huggingface_hub / sentence-transformers import - core.config is imported first.
+NETWORK_POLICY = {"mode": "", "offline": False, "reason": ""}
+
+
+def _hf_hub_cache() -> str:
+    if os.getenv("HF_HUB_CACHE"):
+        return os.environ["HF_HUB_CACHE"]
+    home = os.getenv("HF_HOME") or os.path.join(os.path.expanduser("~"), ".cache", "huggingface")
+    return os.path.join(home, "hub")
+
+
+def embedding_model_cached(name: str = None) -> bool:
+    name = name or settings.embedding_model
+    if os.path.isdir(name):  # a local path needs no download
+        return True
+    snaps = os.path.join(_hf_hub_cache(), "models--" + name.replace("/", "--"), "snapshots")
+    try:
+        return any(
+            os.path.exists(os.path.join(snaps, d, "modules.json")) or os.path.exists(os.path.join(snaps, d, "config.json"))
+            for d in os.listdir(snaps)
+        )
+    except OSError:
+        return False
+
+
+def apply_network_policy() -> dict:
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+    mode = os.getenv("FORTIS_OFFLINE", "auto").strip().lower()
+    if mode in ("1", "true", "on", "yes"):
+        offline, reason = True, "FORTIS_OFFLINE=1"
+    elif mode in ("0", "false", "off", "no"):
+        offline, reason = False, "FORTIS_OFFLINE=0"
+    elif os.getenv("EMBEDDING_BACKEND", "").strip().lower() == "hash-stub" or embedding_model_cached():
+        offline, reason = True, "embedding model available locally"
+    else:
+        offline, reason = False, "embedding model not cached yet - first start needs to download it"
+    if offline:
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    NETWORK_POLICY.update(mode=mode, offline=os.environ.get("HF_HUB_OFFLINE") == "1", reason=reason)
+    return NETWORK_POLICY
+
+
+apply_network_policy()

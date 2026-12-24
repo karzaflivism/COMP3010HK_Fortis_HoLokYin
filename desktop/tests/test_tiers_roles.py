@@ -395,7 +395,8 @@ def test_model_select_sets_n_ctx_from_tier(monkeypatch):
     
     original_n_ctx = settings.n_ctx
     
-    tmpdir = tempfile.mkdtemp(prefix="fortis-test-select-")
+    # models must live inside the models folder since the select endpoint was hardened
+    tmpdir = tempfile.mkdtemp(prefix="fortis-test-select-", dir=settings.models_dir)
     fake_model = os.path.join(tmpdir, "Llama-3.1-8B-Q3_K_M-GGUF.gguf")
     with open(fake_model, "wb") as f:
         f.write(b"fake 8b llama")

@@ -1,0 +1,65 @@
+
+  Fortis - Cybersecurity Advisor : setup
+  ----------------------------------------
+  [ok] Python 3.12.3
+  [ok] Virtual environment ready
+  [ok] Dependencies present
+  [..] Installing the local AI engine (llama.cpp)...
+       NVIDIA GPU detected - trying the CUDA wheel first...
+  [..] Running offline sanity tests...
+          [FastAPI docs for Lifespan Dependencies](https://fastapi.tiangolo.com/advanced/lifespan/).
+          
+    @app.on_event("startup")
+
+.venv/lib/python3.12/site-packages/fastapi/applications.py:5037
+  /models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/fastapi/applications.py:5037: DeprecationWarning: 
+          on_event is deprecated, use lifespan dependencies instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Dependencies](https://fastapi.tiangolo.com/advanced/lifespan/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+239 passed, 2 warnings in 34.66s
+  [ok] Self-tests passed
+
+  Setup complete. Starting Fortis...
+  (First chat message downloads the AI model - about 3.4 GB, one time.)
+
+INFO:core.main:Initializing client/engagement database
+INFO:core.main:Seeding framework reference corpus: ['NIST_CSF', 'OWASP_TOP10', 'CIS_CONTROLS', 'MITRE_ATTACK', 'CIS_BENCHMARKS', 'ISO_27001', 'PCI_DSS', 'SOC_2', 'GDPR', 'HIPAA', 'NIST_800-53', 'CWE_TOP25']
+WARNING:core.main:Using built-in stub responses (no model loaded). Reports will be placeholder data.
+[pywebview] GTK cannot be loaded
+Traceback (most recent call last):
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/guilib.py", line 39, in import_gtk
+    import webview.platforms.gtk as guilib
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/platforms/gtk.py", line 28, in <module>
+    import gi  # noqa: E402
+    ^^^^^^^^^
+ModuleNotFoundError: No module named 'gi'
+ERROR:pywebview:GTK cannot be loaded
+Traceback (most recent call last):
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/guilib.py", line 39, in import_gtk
+    import webview.platforms.gtk as guilib
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/platforms/gtk.py", line 28, in <module>
+    import gi  # noqa: E402
+    ^^^^^^^^^
+ModuleNotFoundError: No module named 'gi'
+[pywebview] QT cannot be loaded
+Traceback (most recent call last):
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/guilib.py", line 51, in import_qt
+    import webview.platforms.qt as guilib
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/platforms/qt.py", line 14, in <module>
+    from qtpy import PYQT6, PYSIDE6, QtCore
+ModuleNotFoundError: No module named 'qtpy'
+ERROR:pywebview:QT cannot be loaded
+Traceback (most recent call last):
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/guilib.py", line 51, in import_qt
+    import webview.platforms.qt as guilib
+  File "/models/School/COMP3010HK_Fortis_HoLokYin/.venv/lib/python3.12/site-packages/webview/platforms/qt.py", line 14, in <module>
+    from qtpy import PYQT6, PYSIDE6, QtCore
+ModuleNotFoundError: No module named 'qtpy'
+Failed to launch window: You must have either QT or GTK with Python extensions installed in order to use pywebview.
+Opening in default browser instead.
+[1920099:1920099:1217/083603.348397:ERROR:content/browser/zygote_host/zygote_host_impl_linux.cc:103] Running as root without --no-sandbox is not supported. See https://crbug.com/638180.
