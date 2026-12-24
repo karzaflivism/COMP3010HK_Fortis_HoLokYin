@@ -243,7 +243,8 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
         <option value="general">General</option>
         <option value="grc">GRC</option>
         <option value="code">Code</option>
-        <option value="osint">OSINT / CTI</option>
+        <option value="osint">OSINT</option>
+        <option value="cti">CTI (ATT&amp;CK)</option>
       </select>
       <textarea id="input" placeholder="Ask Fortis… (Enter to send, Shift+Enter for newline)"></textarea>
       <button id="btn-send" class="primary icon-btn" title="Send" aria-label="Send message">
@@ -539,6 +540,8 @@ async function restoreChatHistory() {
       const c = $('chat');
       c.scrollTop = c.scrollHeight;
       status(`Restored ${turns.length} message${turns.length === 1 ? '' : 's'} for this engagement.`);
+    } else {
+      status('');  // do not leave the previous engagement's "Restored N messages" on screen
     }
   } catch { /* history is best-effort; fresh chat is fine */ }
 }
@@ -827,12 +830,12 @@ async function refreshModelDialog() {
   hardwareInfo = st.hardware || null;
   const suggestedTiers = st.suggested_tiers || {};
   const suggestedChat = suggestedTiers.chat || st.suggested_tier;
-  $('hw-line').textContent = `Detected: ${hw.vram_gb > 0 ? hw.vram_gb + ' GB VRAM' : 'no NVIDIA GPU'} · ${hw.ram_gb} GB RAM → suggested: ${suggestedChat}`;
+  $('hw-line').textContent = `Detected: ${hw.vram_gb > 0 ? hw.vram_gb + ' GB VRAM' : 'no NVIDIA GPU'} · ${hw.ram_gb} GB RAM → suggested: ${suggestedChat}. One model is active for all analyst modes; the groups below only show what each tier is suited to.`;
   renderHardwareStatusLine(st.hardware);
   const list = $('tier-list');
   list.innerHTML = '';
   const roleGroups = [
-    { key: 'chat', label: 'Chat & analysis', roles: ['general'] },
+    { key: 'chat', label: 'Chat & analysis', roles: ['chat'] },  // tiers are tagged 'chat', not 'general' (was always empty)
     { key: 'grc', label: 'GRC policy review', roles: ['grc'] },
     { key: 'code', label: 'Code review', roles: ['code'] },
     { key: 'osint', label: 'OSINT / CTI', roles: ['osint', 'cti'] },

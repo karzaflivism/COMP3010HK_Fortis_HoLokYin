@@ -2,6 +2,7 @@ from typing import List, Dict
 
 from .config import settings
 from . import vectorstore
+from .token_utils import count_tokens, tokens_to_chars
 
 SYSTEM_PERSONA = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
 with security work: reviewing documents, configurations, code, and logs; explaining \
@@ -106,7 +107,35 @@ def build_context_block(engagement_id: str, query: str, lookup_text: str = None)
     return "\n\n".join(parts)
 
 
-_LLM_HISTORY_WINDOW = 16  # messages sent to the model, regardless of archive size
+_LLM_HISTORY_WINDOW = 16  # hard upper bound, whatever the settings say
+_TRUNCATED = " [...truncated]"
+
+
+def trim_history(history: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """Bound the conversation history sent to the model.
+
+    Keeps at most settings.history_messages recent messages (never starting on
+    an orphan assistant reply), shortens any single message to half the token
+    budget, then drops the oldest messages until the total fits
+    settings.history_tokens. 0 messages = stateless turns.
+    """
+    limit = max(0, min(settings.history_messages, _LLM_HISTORY_WINDOW))
+    if not history or limit == 0:
+        return []
+    kept = [dict(m) for m in history[-limit:] if m.get("content")]
+    while kept and kept[0].get("role") == "assistant":
+        kept.pop(0)
+    budget = max(1, settings.history_tokens)
+    per_msg_chars = tokens_to_chars(max(1, budget // 2))
+    for m in kept:
+        if len(m["content"]) > per_msg_chars:
+            m["content"] = m["content"][: per_msg_chars - len(_TRUNCATED)].rstrip() + _TRUNCATED
+    while kept and sum(count_tokens(m["content"]) for m in kept) > budget:
+        kept.pop(0)
+        while kept and kept[0].get("role") == "assistant":
+            kept.pop(0)
+    return kept
+
 
 
 def build_chat_messages(
@@ -118,7 +147,7 @@ def build_chat_messages(
 ) -> List[Dict[str, str]]:
     # Persisted history can be long; the model window stays bounded to the
     # most recent turns regardless of how much the UI sends.
-    history = (history or [])[-_LLM_HISTORY_WINDOW:]
+    history = trim_history(history or [])
     context = build_context_block(
         engagement_id,
         retrieval_query if retrieval_query is not None else user_message,

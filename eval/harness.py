@@ -212,7 +212,8 @@ def cmd_run(a):
         "corpus": corpus,
         "env": {k: os.environ.get(k) for k in ("RAG_LEVEL", "TOP_K_FRAMEWORK", "TOP_K_USER_DOC",
                                                "CUDA_VISIBLE_DEVICES", "FORTIS_N_GPU_LAYERS", "HF_HUB_OFFLINE",
-                                               "FORTIS_FRAMEWORK_AWARE", "FORTIS_PLAYBOOKS")},
+                                               "FORTIS_FRAMEWORK_AWARE", "FORTIS_PLAYBOOKS",
+                                               "FORTIS_HISTORY_MESSAGES", "FORTIS_HISTORY_TOKENS")},
         "notes": a.notes,
     }
 

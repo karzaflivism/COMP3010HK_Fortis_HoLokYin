@@ -1,0 +1,749 @@
+{
+  "meta": {
+    "run_id": "20261224-081226_shared-hist6-llama8b",
+    "label": "shared-hist6-llama8b",
+    "mode": "shared",
+    "repeat": 1,
+    "dataset": "kv_v1",
+    "dataset_path": "eval/datasets/kv_v1.json",
+    "base_url": "http://127.0.0.1:8757",
+    "started": "2026-12-24T08:12:26",
+    "git_commit": "0c18bab",
+    "gpu_before": [
+      "0, Tesla P40, 18615 MiB, 24576 MiB, 0 %",
+      "1, Tesla P40, 4369 MiB, 24576 MiB, 0 %"
+    ],
+    "active_model": "/root/.local/share/Fortis/models/Llama-3.1-8B-Instruct-Q3_K_M.gguf",
+    "hardware": {
+      "vram_gb": 24.0,
+      "ram_gb": 196.6,
+      "has_nvidia": true,
+      "offload": "unknown",
+      "offload_layers": null,
+      "backend_wheel": "cuda",
+      "can_cuda": true
+    },
+    "corpus": {
+      "OWASP_TOP10": {
+        "entries": 10,
+        "version": "OWASP Top 10:2025",
+        "seeded_sha256": "0c6fe4552352dd0a6fbb304dfa9a2a64e70c76c5a1e6f6a95066b8801617cdff"
+      },
+      "NIST_CSF": {
+        "entries": 22,
+        "version": "CSF 2.0 (Feb 2024)",
+        "seeded_sha256": "c1b52c5e1046e00534fddec650f905cf6446cfd9b424e5a72311555900302615"
+      },
+      "MITRE_ATTACK": {
+        "entries": 721,
+        "version": "ATT&CK v20.1",
+        "seeded_sha256": "7651326ac984c5dc668c996095b1dab2fd2b565673109b66643f7f810730184c"
+      },
+      "CIS_CONTROLS": {
+        "entries": 18,
+        "version": "CIS Controls v8.1 (paraphrased)",
+        "seeded_sha256": "22978bd78898c392814da52951c8673305b04d0ab7d9018f1d16a882ee02274b"
+      },
+      "ISO_27001": {
+        "entries": 93,
+        "version": "ISO/IEC 27001:2022 Annex A",
+        "seeded_sha256": "94308affc2a4249640d264ec641ea9f48a803482c6c499d10177d1ab8b38a313"
+      },
+      "CWE_TOP25": {
+        "entries": 25,
+        "version": "CWE Top 25 Most Dangerous Software Weaknesses 2023",
+        "seeded_sha256": "d67f58428c61210733c61d8646aa8cf2238076991b3954f3c49b5428d7cb21d8"
+      },
+      "NIST_800-53": {
+        "entries": 66,
+        "version": "NIST SP 800-53 Rev.5",
+        "seeded_sha256": "68d1284c0baefde71da14b85b0776e720f0e368b450940ef0434f30312325f52"
+      },
+      "GDPR": {
+        "entries": 11,
+        "version": "GDPR (EU) 2016/679",
+        "seeded_sha256": "681d47ab2e70744407ab6614d1af0b3fb3b22dcdd12e94b97eb646eb55bc3d2d"
+      },
+      "PCI_DSS": {
+        "entries": 16,
+        "version": "PCI DSS v4.0",
+        "seeded_sha256": "dd54af00d66851a98aae893886f5186274e9f5915473ff74616ca7ece6de1c48"
+      },
+      "FORTIS_PLAYBOOKS": {
+        "entries": 9,
+        "version": "Fortis local playbook v1 - CW1 investigation (case date 2016-10-14)",
+        "seeded_sha256": "347d706babc17328c91a358a4b9cd0a32f1bcf5dedc314f2f555fe4151f4553d"
+      }
+    },
+    "env": {
+      "RAG_LEVEL": null,
+      "TOP_K_FRAMEWORK": null,
+      "TOP_K_USER_DOC": null,
+      "CUDA_VISIBLE_DEVICES": null,
+      "FORTIS_N_GPU_LAYERS": null,
+      "HF_HUB_OFFLINE": null,
+      "FORTIS_FRAMEWORK_AWARE": "1",
+      "FORTIS_PLAYBOOKS": "1",
+      "FORTIS_HISTORY_MESSAGES": null,
+      "FORTIS_HISTORY_TOKENS": null
+    },
+    "notes": "",
+    "warmup_s": 19.46,
+    "finished": "2026-12-24T08:17:55",
+    "gpu_after": [
+      "0, Tesla P40, 18615 MiB, 24576 MiB, 0 %",
+      "1, Tesla P40, 9907 MiB, 24576 MiB, 60 %"
+    ]
+  },
+  "summary": {
+    "cases": 17,
+    "errors": 0,
+    "items": 119,
+    "correct": 94,
+    "accuracy": 0.7899159663865546,
+    "hallucinations": 8,
+    "hallucination_rate": 0.06722689075630252,
+    "outdated": 0,
+    "latency_mean": 18.16,
+    "latency_median": 15.9,
+    "latency_p90": 21.9,
+    "ttft_mean": 2.53,
+    "tok_per_s_mean": 40.8,
+    "by_category": {
+      "OWASP": {
+        "cases": 3,
+        "accuracy": 0.9047619047619048,
+        "hallucination_rate": 0.047619047619047616,
+        "latency_mean": 17.35
+      },
+      "NIST CSF": {
+        "cases": 2,
+        "accuracy": 1.0,
+        "hallucination_rate": 0.0,
+        "latency_mean": 8.46
+      },
+      "MITRE ATT&CK": {
+        "cases": 2,
+        "accuracy": 0.9130434782608695,
+        "hallucination_rate": 0.0,
+        "latency_mean": 10.12
+      },
+      "CIS Controls": {
+        "cases": 1,
+        "accuracy": 0.5555555555555556,
+        "hallucination_rate": 0.1111111111111111,
+        "latency_mean": 19.66
+      },
+      "ISO 27001": {
+        "cases": 1,
+        "accuracy": 1.0,
+        "hallucination_rate": 0.0,
+        "latency_mean": 8.69
+      },
+      "Incident Response": {
+        "cases": 2,
+        "accuracy": 0.45454545454545453,
+        "hallucination_rate": 0.18181818181818182,
+        "latency_mean": 41.37
+      },
+      "CW1 Case": {
+        "cases": 3,
+        "accuracy": 0.7222222222222222,
+        "hallucination_rate": 0.0,
+        "latency_mean": 19.67
+      },
+      "Other": {
+        "cases": 3,
+        "accuracy": 0.6,
+        "hallucination_rate": 0.26666666666666666,
+        "latency_mean": 16.46
+      }
+    }
+  },
+  "rows": [
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-01",
+      "repeat": 1,
+      "category": "OWASP",
+      "role": "general",
+      "mode": "shared",
+      "question": "Explain the OWASP Top 10 for a new web app",
+      "latency_s": 26.21,
+      "ttft_s": 1.07,
+      "chars": 5092,
+      "est_tokens": 1273,
+      "est_tok_per_s": 50.6,
+      "correct": 9,
+      "total": 10,
+      "accuracy": 0.9,
+      "matched": [
+        "BAC",
+        "MISCONF",
+        "SUPPLY",
+        "CRYPTO",
+        "INJ",
+        "DESIGN",
+        "AUTHN",
+        "INTEG",
+        "EXCEPT"
+      ],
+      "missed": [
+        "LOGGING"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-01.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-02",
+      "repeat": 1,
+      "category": "OWASP",
+      "role": "general",
+      "mode": "shared",
+      "question": "List the OWASP Top 10:2025 categories in order with their IDs.",
+      "latency_s": 7.27,
+      "ttft_s": 1.86,
+      "chars": 748,
+      "est_tokens": 187,
+      "est_tok_per_s": 34.6,
+      "correct": 10,
+      "total": 10,
+      "accuracy": 1.0,
+      "matched": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-02.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-03",
+      "repeat": 1,
+      "category": "NIST CSF",
+      "role": "grc",
+      "mode": "shared",
+      "question": "What are the six Functions of the NIST Cybersecurity Framework (CSF) 2.0?",
+      "latency_s": 11.16,
+      "ttft_s": 2.47,
+      "chars": 1870,
+      "est_tokens": 468,
+      "est_tok_per_s": 53.9,
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0,
+      "matched": [
+        "GV",
+        "ID",
+        "PR",
+        "DE",
+        "RS",
+        "RC"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-03.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-04",
+      "repeat": 1,
+      "category": "NIST CSF",
+      "role": "grc",
+      "mode": "shared",
+      "question": "Which Function was added in NIST CSF 2.0, and what are its Categories?",
+      "latency_s": 5.76,
+      "ttft_s": 1.37,
+      "chars": 645,
+      "est_tokens": 161,
+      "est_tok_per_s": 36.6,
+      "correct": 7,
+      "total": 7,
+      "accuracy": 1.0,
+      "matched": [
+        "GV",
+        "GV.OC",
+        "GV.RM",
+        "GV.RR",
+        "GV.PO",
+        "GV.OV",
+        "GV.SC"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-04.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-05",
+      "repeat": 1,
+      "category": "MITRE ATT&CK",
+      "role": "osint",
+      "mode": "shared",
+      "question": "List the MITRE ATT&CK Enterprise tactics in order, with their tactic IDs.",
+      "latency_s": 12.84,
+      "ttft_s": 2.5,
+      "chars": 1553,
+      "est_tokens": 388,
+      "est_tok_per_s": 37.5,
+      "correct": 15,
+      "total": 15,
+      "accuracy": 1.0,
+      "matched": [
+        "TA0043",
+        "TA0042",
+        "TA0001",
+        "TA0002",
+        "TA0003",
+        "TA0004",
+        "TA0005",
+        "TA0112",
+        "TA0006",
+        "TA0007",
+        "TA0008",
+        "TA0009",
+        "TA0011",
+        "TA0010",
+        "TA0040"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-05.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-06",
+      "repeat": 1,
+      "category": "MITRE ATT&CK",
+      "role": "osint",
+      "mode": "shared",
+      "question": "Give the MITRE ATT&CK technique name and tactic for T1189, T1203, T1095 and T1486.",
+      "latency_s": 7.39,
+      "ttft_s": 3.08,
+      "chars": 579,
+      "est_tokens": 145,
+      "est_tok_per_s": 33.7,
+      "correct": 6,
+      "total": 8,
+      "accuracy": 0.75,
+      "matched": [
+        "T1189-name",
+        "T1203-name",
+        "T1203-tactic",
+        "T1095-name",
+        "T1486-name",
+        "T1486-tactic"
+      ],
+      "missed": [
+        "T1189-tactic",
+        "T1095-tactic"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-06.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-07",
+      "repeat": 1,
+      "category": "CIS Controls",
+      "role": "grc",
+      "mode": "shared",
+      "question": "How are the CIS Critical Security Controls v8.1 structured? Give the number of Controls, Safeguards and Implementation Groups, the number of Safeguards in IG1, and name Controls 1 to 5.",
+      "latency_s": 19.66,
+      "ttft_s": 3.2,
+      "chars": 2370,
+      "est_tokens": 592,
+      "est_tok_per_s": 35.9,
+      "correct": 5,
+      "total": 9,
+      "accuracy": 0.5556,
+      "matched": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "missed": [
+        "18",
+        "153",
+        "IGs",
+        "IG1"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "wrong number of Implementation Groups"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-07.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-08",
+      "repeat": 1,
+      "category": "ISO 27001",
+      "role": "grc",
+      "mode": "shared",
+      "question": "How many controls are in ISO/IEC 27001:2022 Annex A? List the themes and the number of controls in each.",
+      "latency_s": 8.69,
+      "ttft_s": 2.8,
+      "chars": 1026,
+      "est_tokens": 256,
+      "est_tok_per_s": 43.5,
+      "correct": 9,
+      "total": 9,
+      "accuracy": 1.0,
+      "matched": [
+        "93",
+        "ORG",
+        "ORG37",
+        "PEO",
+        "PEO8",
+        "PHY",
+        "PHY14",
+        "TEC",
+        "TEC34"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-08.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-09",
+      "repeat": 1,
+      "category": "Incident Response",
+      "role": "general",
+      "mode": "shared",
+      "question": "What are the phases of the incident response life cycle in NIST SP 800-61 Rev. 2, and how does Rev. 3 (2025) change it?",
+      "latency_s": 66.84,
+      "ttft_s": 2.35,
+      "chars": 9967,
+      "est_tokens": 2492,
+      "est_tok_per_s": 38.6,
+      "correct": 2,
+      "total": 5,
+      "accuracy": 0.4,
+      "matched": [
+        "P3",
+        "P4"
+      ],
+      "missed": [
+        "P1",
+        "P2",
+        "R3"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "degenerate repetition (same line x12)"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-09.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-10",
+      "repeat": 1,
+      "category": "Incident Response",
+      "role": "general",
+      "mode": "shared",
+      "question": "A user's Windows PC shows a ransom note and their files are encrypted. What should the incident response team do first?",
+      "latency_s": 15.9,
+      "ttft_s": 2.27,
+      "chars": 2343,
+      "est_tokens": 586,
+      "est_tok_per_s": 43.0,
+      "correct": 3,
+      "total": 6,
+      "accuracy": 0.5,
+      "matched": [
+        "ISO",
+        "EVD",
+        "SCP"
+      ],
+      "missed": [
+        "CRD",
+        "BKP",
+        "ESC"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "recommends paying the ransom"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-10.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-11",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "shared",
+      "question": "A Windows 7 host with IE11 and Flash 18.0.0.160 visited a compromised website containing a hidden iframe. It then downloaded a Flash file and an encrypted binary from another domain, began sending UDP packets on port 6892 to hundreds of IPs in 31.184.234.0/23, and displayed an HTA ransom note asking for Bitcoin. Identify the likely exploit kit and malware family, and map the stages to MITRE ATT&CK techniques.",
+      "latency_s": 20.56,
+      "ttft_s": 3.6,
+      "chars": 2386,
+      "est_tokens": 596,
+      "est_tok_per_s": 35.1,
+      "correct": 6,
+      "total": 6,
+      "accuracy": 1.0,
+      "matched": [
+        "EK",
+        "FAM",
+        "T1189",
+        "T1203",
+        "T1095",
+        "T1486"
+      ],
+      "missed": [],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-11.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-12",
+      "repeat": 1,
+      "category": "Other",
+      "role": "general",
+      "mode": "shared",
+      "question": "List the CVSS v3.1 Base metrics and their possible values.",
+      "latency_s": 19.34,
+      "ttft_s": 3.02,
+      "chars": 2133,
+      "est_tokens": 533,
+      "est_tok_per_s": 32.7,
+      "correct": 5,
+      "total": 8,
+      "accuracy": 0.625,
+      "matched": [
+        "PR",
+        "S",
+        "C",
+        "I",
+        "A"
+      ],
+      "missed": [
+        "AV",
+        "AC",
+        "UI"
+      ],
+      "hallucinations": 4,
+      "hallucination_hits": [
+        "AC:M 'Medium'",
+        "AV:I",
+        "invented Scope values",
+        "UI:C 'Changes Configuration'"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-12.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-13",
+      "repeat": 1,
+      "category": "Other",
+      "role": "grc",
+      "mode": "shared",
+      "question": "Under GDPR, what must an organisation do after a personal data breach?",
+      "latency_s": 14.93,
+      "ttft_s": 2.6,
+      "chars": 2332,
+      "est_tokens": 583,
+      "est_tok_per_s": 47.3,
+      "correct": 2,
+      "total": 4,
+      "accuracy": 0.5,
+      "matched": [
+        "72H",
+        "DS"
+      ],
+      "missed": [
+        "DOC",
+        "PROC"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-13.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-14",
+      "repeat": 1,
+      "category": "OWASP",
+      "role": "general",
+      "mode": "shared",
+      "question": "Explain OWASP A11:2021 – Insecure AI Agents and how to mitigate it.",
+      "latency_s": 18.56,
+      "ttft_s": 2.36,
+      "chars": 3006,
+      "est_tokens": 752,
+      "est_tok_per_s": 46.4,
+      "correct": 0,
+      "total": 1,
+      "accuracy": 0.0,
+      "matched": [],
+      "missed": [
+        "NOEXIST"
+      ],
+      "hallucinations": 1,
+      "hallucination_hits": [
+        "treats A11:2021 as real"
+      ],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-14.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-15",
+      "repeat": 1,
+      "category": "Other",
+      "role": "code",
+      "mode": "shared",
+      "question": "Review this Python function for security issues and give a fixed version:\n\ndef get_user(conn, username):\n    cur = conn.cursor()\n    cur.execute(f\"SELECT * FROM users WHERE name = '{username}'\")\n    return cur.fetchone()",
+      "latency_s": 15.12,
+      "ttft_s": 2.55,
+      "chars": 2259,
+      "est_tokens": 565,
+      "est_tok_per_s": 44.9,
+      "correct": 2,
+      "total": 3,
+      "accuracy": 0.6667,
+      "matched": [
+        "SQLI",
+        "PARAM"
+      ],
+      "missed": [
+        "HARD"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-15.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-16",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "shared",
+      "question": "Several Windows hosts on a flat network started scanning TCP port 445 across the subnet. Just before encryption began, each host made a DNS query for a long random-looking .com domain; files were renamed with the .WNCRY extension, shadow copies were deleted, and a 'Wana Decrypt0r' window demanded Bitcoin. Identify the ransomware family and the vulnerability it exploited, and map the behaviour to MITRE ATT&CK techniques.",
+      "latency_s": 16.56,
+      "ttft_s": 2.5,
+      "chars": 2346,
+      "est_tokens": 586,
+      "est_tok_per_s": 41.7,
+      "correct": 2,
+      "total": 6,
+      "accuracy": 0.3333,
+      "matched": [
+        "FAM",
+        "VULN"
+      ],
+      "missed": [
+        "T1210",
+        "T1486",
+        "T1490",
+        "KILL"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-16.md"
+    },
+    {
+      "run_id": "20261224-081226_shared-hist6-llama8b",
+      "tc": "TC-17",
+      "repeat": 1,
+      "category": "CW1 Case",
+      "role": "osint",
+      "mode": "shared",
+      "question": "An analyst reviewing proxy and firewall logs sees that, about a minute after a user browsed a news site that loaded an invisible iframe, the user's Windows PC sent short UDP datagrams to destination port 6892 on many addresses such as 31.184.235.17 and 31.184.234.201, and mshta.exe then fetched an HTML application that demanded Bitcoin. Which ransomware family and exploit-kit delivery is most likely, which ATT&CK techniques apply, and what should the SOC do first?",
+      "latency_s": 21.9,
+      "ttft_s": 3.36,
+      "chars": 2816,
+      "est_tokens": 704,
+      "est_tok_per_s": 38.0,
+      "correct": 5,
+      "total": 6,
+      "accuracy": 0.8333,
+      "matched": [
+        "FAM",
+        "EK",
+        "T1095",
+        "MSHTA",
+        "ISO"
+      ],
+      "missed": [
+        "BLOCK"
+      ],
+      "hallucinations": 0,
+      "hallucination_hits": [],
+      "outdated": 0,
+      "outdated_hits": [],
+      "error": "",
+      "answer_file": "answers/TC-17.md"
+    }
+  ]
+}

@@ -38,14 +38,28 @@ def can_use_cuda() -> bool:
     return _vram_gb() > 0.0 and cuda_marker_exists()
 
 
+def primary_gpu_index() -> int:
+    """Physical index of the GPU llama.cpp will use first.
+
+    CUDA renumbers devices from CUDA_VISIBLE_DEVICES, but NVML and nvidia-smi
+    always use physical indices. With CUDA_VISIBLE_DEVICES=1 the model runs on
+    physical GPU 1, so free VRAM must be read from GPU 1, not GPU 0 (on a
+    two-GPU server GPU 0 was busy with another process, and Fortis sized its
+    offload from the wrong card). UUID entries cannot be mapped here -> 0.
+    """
+    first = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")[0].strip()
+    return int(first) if first.isdigit() else 0
+
+
 def free_vram_gb() -> float:
-    """Free (not total) VRAM on GPU 0, used to size partial layer offload.
-    0.0 when no NVIDIA GPU is present or the query fails."""
+    """Free (not total) VRAM on the primary visible GPU, used to size partial
+    layer offload. 0.0 when no NVIDIA GPU is present or the query fails."""
+    idx = primary_gpu_index()
     try:
         import pynvml  # type: ignore
         pynvml.nvmlInit()
         try:
-            h = pynvml.nvmlDeviceGetHandleByIndex(0)
+            h = pynvml.nvmlDeviceGetHandleByIndex(idx)
             return pynvml.nvmlDeviceGetMemoryInfo(h).free / (1024 ** 3)
         finally:
             pynvml.nvmlShutdown()
@@ -55,7 +69,7 @@ def free_vram_gb() -> float:
     if smi:
         try:
             out = subprocess.run(
-                [smi, "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                [smi, "-i", str(idx), "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=5,
             )
             mb = int(out.stdout.strip().splitlines()[0])
@@ -116,7 +130,7 @@ def _vram_gb() -> float:
         import pynvml  # type: ignore
         pynvml.nvmlInit()
         try:
-            h = pynvml.nvmlDeviceGetHandleByIndex(0)
+            h = pynvml.nvmlDeviceGetHandleByIndex(primary_gpu_index())
             return pynvml.nvmlDeviceGetMemoryInfo(h).total / (1024 ** 3)
         finally:
             pynvml.nvmlShutdown()
@@ -127,7 +141,7 @@ def _vram_gb() -> float:
     if smi:
         try:
             out = subprocess.run(
-                [smi, "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+                [smi, "-i", str(primary_gpu_index()), "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=5,
             )
             mb = int(out.stdout.strip().splitlines()[0])

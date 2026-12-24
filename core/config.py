@@ -108,6 +108,13 @@ class Settings:
     # Local threat-intel playbooks (core/frameworks/fortis_playbooks.json):
     # indicator-matched injection and normal retrieval. FORTIS_PLAYBOOKS=0 hides
     # them completely (A/B evaluation baseline).
+    # Conversation history sent to the model per turn. Measured: replaying the
+    # UI's 16-message window made time-to-first-token ~13x longer and let earlier
+    # wrong answers leak into later ones. Defaults keep the last 3 exchanges and
+    # cap them to a token budget; FORTIS_HISTORY_MESSAGES=16 and a large
+    # FORTIS_HISTORY_TOKENS restore the old behaviour.
+    history_messages: int = _env_int("FORTIS_HISTORY_MESSAGES", "6")
+    history_tokens: int = _env_int("FORTIS_HISTORY_TOKENS", "1500")
     playbooks: bool = os.getenv("FORTIS_PLAYBOOKS", "1").strip().lower() not in ("0", "false", "off", "no")
 
     # Above this many tokens of total uploaded content, report generation
