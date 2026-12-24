@@ -35,6 +35,13 @@ def test_api_rejects_requests_without_token(auth_on, client):
     assert client.get("/api/security/status").status_code == 401
 
 
+def test_non_ascii_token_is_401_not_500(auth_on, client):
+    bad = "Bearer <舊 token>".encode("utf-8")                  # what curl sent when a placeholder was pasted
+    assert client.get("/engagements", headers={"Authorization": bad}).status_code == 401
+    assert client.get("/engagements", headers={"X-Fortis-Token": ("é" * 43).encode("utf-8")}).status_code == 401
+    assert not security.is_authorised("GET", "/report/download/a.pdf", "exp=9999999999&sig=%E8%88%8A", {})
+
+
 def test_api_accepts_valid_token(auth_on, client):
     assert client.get("/engagements", headers={"Authorization": f"Bearer {auth_on}"}).status_code == 200
     assert client.get("/engagements", headers={"X-Fortis-Token": auth_on}).status_code == 200

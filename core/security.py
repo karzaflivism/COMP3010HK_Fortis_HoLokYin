@@ -108,7 +108,14 @@ def _valid_signature(path: str, query: str) -> bool:
         return False
     if exp < time.time():
         return False
-    return hmac.compare_digest(sig, _sign(path, exp))
+    return _same(sig, _sign(path, exp))
+
+
+def _same(presented: str, expected: str) -> bool:
+    """Constant-time compare on bytes: hmac.compare_digest raises TypeError on
+    non-ASCII str, which would turn a garbage token into HTTP 500 instead of 401."""
+    return hmac.compare_digest(presented.encode("utf-8", "surrogateescape"),
+                               expected.encode("utf-8"))
 
 
 def _presented_token(headers) -> str:
@@ -126,7 +133,7 @@ def is_authorised(method: str, path: str, query: str, headers) -> bool:
     if method == "GET" and path.startswith(_SIGNED_PREFIXES) and _valid_signature(path, query):
         return True
     presented = _presented_token(headers)
-    return bool(presented) and hmac.compare_digest(presented, get_api_token())
+    return bool(presented) and _same(presented, get_api_token())
 
 
 class TokenAuthMiddleware:
